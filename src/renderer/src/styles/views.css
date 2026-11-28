@@ -317,9 +317,9 @@
 }
 
 .quick-card:hover .quick-play-btn {
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  background: var(--grad-accent-fill);
   border-color: transparent;
-  color: #fff;
+  color: var(--on-accent);
   transform: scale(1.08);
 }
 
@@ -908,9 +908,9 @@
 }
 
 .wizard-step.active .wizard-dot {
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  background: var(--grad-accent-fill);
   border-color: transparent;
-  color: #fff;
+  color: var(--on-accent);
   box-shadow: 0 0 16px -3px var(--accent-glow);
 }
 

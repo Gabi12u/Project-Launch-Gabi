@@ -140,7 +140,10 @@ try {
        return pick ? pick(mc, loader, type) : null
      }
      module.exports = {
-       bestVersionFor: async (provider, projectId, mc, loader, type) => best(projectId, mc, loader, type),
+       bestVersionFor: async (provider, projectId, mc, loader, type) => {
+         if (globalThis.__lgNoNet) throw new NetworkError('Keine Verbindung (Test)')
+         return best(projectId, mc, loader, type)
+       },
        getVersions: async (provider, projectId) => globalThis.__lgAll[projectId] || [],
        getProject: async (provider, id) => ({ type: 'mod', name: id, author: 'Test', summary: '', pageUrl: '', versions: [] }),
        modrinth: {
@@ -376,6 +379,20 @@ try {
   await change.changeInstanceVersion('pakete-wechsel', { mcVersion: '26.2', loader: 'fabric' })
   check(readdirSync(p.resourcePacks('pakete-wechsel')).includes('faithful-26.2.zip'), 'Das Ressourcenpaket wurde beim Versionswechsel nicht getauscht')
   check(readdirSync(p.shaderPacks('pakete-wechsel')).includes('shaderx-26.2.zip'), 'Der Shader wurde beim Versionswechsel nicht getauscht')
+
+  // --- 9. Update check without a connection and only one mod ---------------------
+  // Network failures only counted from three in a row, so with one or two
+  // mods the check ended with "Alles aktuell" without a single answer.
+  globalThis.__lgNoNet = true
+  let offlineError = null
+  try {
+    await content.checkUpdates('nach-wechsel', undefined, false)
+  } catch (err) {
+    offlineError = err
+  }
+  globalThis.__lgNoNet = false
+  notes.push(`Prüfung ohne Netz mit einem Mod: ${offlineError ? offlineError.message : 'kein Fehler, also "Alles aktuell"'}`)
+  check(offlineError instanceof content.UpdateCheckOfflineError, 'Ohne jede Antwort meldete die Update-Prüfung keinen Verbindungsfehler')
 
   // --- 4. No answer from Modrinth -------------------------------------------------
   globalThis.__lgOffline = true

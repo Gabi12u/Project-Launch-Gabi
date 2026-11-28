@@ -5,7 +5,7 @@ import { navigate, refreshInstances, toast, toastError, useStore } from '../lib/
 import { useMemorySliderMax } from '../lib/hooks'
 import { formatDate, formatMemory, pluralise, releaseTypeLabel } from '../lib/format'
 import { accentName } from '../lib/accents'
-import { Modal } from '../components/ui'
+import { Confirm, Modal } from '../components/ui'
 import { IconCheck, IconSearch, IconSparkle,
   IconRefresh} from '../components/Icons'
 import { tr } from '@shared/i18n'
@@ -215,6 +215,23 @@ export function CreateInstanceWizard({ open, onClose }: Props): JSX.Element {
   // Capped for speed. With snapshots on, 1.12.2 and everything older sat
   // past the cap with nothing saying so; the note under the list does now.
   const filteredVersions = useMemo(() => versionMatches.slice(0, 200), [versionMatches])
+  // A search without the chosen version in it hid that version, and "Weiter"
+  // still took it along: an empty result looked like nothing was chosen,
+  // and the next step quietly set up a different version than the one typed.
+  const selectionVisible = filteredVersions.some((version) => version.id === mcVersion)
+
+  // Esc, the cross or a click beside the window threw away version, loader,
+  // name and memory without a word. Once there is something to lose, ask.
+  const [confirmClose, setConfirmClose] = useState(false)
+  const hasInput = step > 0 || name.trim() !== '' || group.trim() !== ''
+  const requestClose = (): void => {
+    if (busy) return
+    if (hasInput) setConfirmClose(true)
+    else onClose()
+  }
+  useEffect(() => {
+    if (!open) setConfirmClose(false)
+  }, [open])
 
   const suggestedName = useMemo(() => {
     if (!mcVersion) return ''
@@ -254,11 +271,12 @@ export function CreateInstanceWizard({ open, onClose }: Props): JSX.Element {
   const steps = [tr('Version', 'Version'), tr('Mod-Loader', 'Mod loader'), tr('Details', 'Details')]
 
   return (
+    <>
     <Modal
       open={open}
       title={tr('Neue Instanz', 'New instance')}
       subtitle={tr('In drei Schritten zur eigenen Minecraft-Installation.', 'Your own Minecraft installation in three steps.')}
-      onClose={onClose}
+      onClose={requestClose}
       busy={busy}
       width="wide"
       footer={
@@ -272,7 +290,7 @@ export function CreateInstanceWizard({ open, onClose }: Props): JSX.Element {
           {step < 2 ? (
             <button
               className="btn primary"
-              disabled={step === 0 ? !mcVersion : checkingLoaders || !loaderReady}
+              disabled={step === 0 ? !mcVersion || !selectionVisible : checkingLoaders || !loaderReady}
               onClick={() => setStep((s) => (s + 1) as Step)}
             >
               {tr('Weiter', 'Next')}
@@ -356,6 +374,26 @@ export function CreateInstanceWizard({ open, onClose }: Props): JSX.Element {
             </div>
           ) : (
             <div className="version-list">
+              {versionMatches.length === 0 && (
+                <div className="col gap-8" style={{ padding: '24px 12px', textAlign: 'center' }}>
+                  <p className="hint">
+                    {showSnapshots
+                      ? tr(
+                          `Keine Version passt zu „${versionSearch.trim()}“. Prüfe die Schreibweise, etwa 1.21.11.`,
+                          `No version matches "${versionSearch.trim()}". Check the spelling, such as 1.21.11.`
+                        )
+                      : tr(
+                          `Keine Version passt zu „${versionSearch.trim()}“. Prüfe die Schreibweise, etwa 1.21.11, oder schalte Snapshots ein.`,
+                          `No version matches "${versionSearch.trim()}". Check the spelling, such as 1.21.11, or turn on snapshots.`
+                        )}
+                  </p>
+                  <div>
+                    <button className="btn sm" onClick={() => setVersionSearch('')}>
+                      {tr('Suche leeren', 'Clear search')}
+                    </button>
+                  </div>
+                </div>
+              )}
               {filteredVersions.map((version) => (
                 <button
                   key={version.id}
@@ -598,5 +636,22 @@ export function CreateInstanceWizard({ open, onClose }: Props): JSX.Element {
         </div>
       )}
     </Modal>
+    <Confirm
+      open={open && confirmClose}
+      title={tr('Neue Instanz verwerfen?', 'Discard new instance?')}
+      message={tr(
+        'Version, Mod-Loader und alles, was du bisher eingegeben hast, gehen verloren.',
+        'Version, mod loader and everything you have entered so far will be lost.'
+      )}
+      confirmLabel={tr('Verwerfen', 'Discard')}
+      cancelLabel={tr('Weiter bearbeiten', 'Keep editing')}
+      danger
+      onConfirm={() => {
+        setConfirmClose(false)
+        onClose()
+      }}
+      onCancel={() => setConfirmClose(false)}
+    />
+    </>
   )
 }

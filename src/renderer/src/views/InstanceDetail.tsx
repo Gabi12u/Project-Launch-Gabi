@@ -505,8 +505,12 @@ export function InstanceDetailView({
           onClick={async () => {
             setBackingUp(true)
             try {
-              await window.gabi.backups.create(instanceId, { includes: ['saves', 'config'] })
-              toast('success', tr('Sicherung erstellt', 'Backup created'), tr('Welten und Konfiguration wurden gesichert.', 'Worlds and config were backed up.'))
+              await window.gabi.backups.create(instanceId, { includes: ['saves', 'config', 'settings'] })
+              toast(
+                'success',
+                tr('Sicherung erstellt', 'Backup created'),
+                tr('Welten, Konfiguration, Spieleinstellungen und Serverliste wurden gesichert.', 'Worlds, config, game settings and server list were backed up.')
+              )
             } catch (err) {
               toastError(err, tr('Sicherung fehlgeschlagen', 'Backup failed'))
             } finally {

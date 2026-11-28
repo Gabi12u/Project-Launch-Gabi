@@ -102,30 +102,106 @@ function assertBackupIdSafe(instanceId: string): void {
   }
 }
 
-/** Folders that make sense to snapshot, in the order shown in the UI. */
+/**
+ * What a backup can hold, in the order shown in the UI. Most keys are a
+ * folder of the same name; `settings` and `other` stand for several entries
+ * at the top of the game folder, see `pathsFor`.
+ *
+ * Kept to at most ten keys: the cloud server stores no more than that per
+ * backup and would silently drop the rest.
+ */
 export const BACKUP_TARGETS = [
   { key: 'saves', label: 'Welten' },
   { key: 'config', label: 'Konfiguration' },
+  { key: 'settings', label: 'Spieleinstellungen und Serverliste' },
   { key: 'mods', label: 'Mods' },
   { key: 'resourcepacks', label: 'Resourcepacks' },
   { key: 'shaderpacks', label: 'Shader' },
-  { key: 'screenshots', label: 'Screenshots' }
+  { key: 'screenshots', label: 'Screenshots' },
+  { key: 'other', label: 'Weitere Daten' }
 ] as const
 
 const BACKUP_TARGET_KEYS = new Set<string>(BACKUP_TARGETS.map((t) => t.key))
 
+/** What a backup holds when nobody chose: worlds, mod config, game settings and server list. */
+export const DEFAULT_BACKUP_INCLUDES = ['saves', 'config', 'settings']
+
 /**
- * The backup folders an archive really holds, judged by its top-level
- * folders. For archives that bring no list of their own, such as a backup
- * uploaded on the cloud website: restored as "worlds and settings" by
- * default, those two folders were moved aside even when the archive held
- * something else entirely, and came back empty.
+ * Loose files at the top of the game folder that `settings` stands for.
+ * Every backup used to be folders only, so the graphics settings, key
+ * bindings and the server list never came along, and a cloud backup opened
+ * on another PC started with defaults and no servers.
+ */
+const SETTINGS_FILES = ['options.txt', 'servers.dat', 'optionsof.txt', 'optionsshaders.txt', 'hotbar.nbt']
+
+/** Top-level names that one of the fixed keys already covers. */
+const FIXED_NAMES = new Set<string>([
+  ...BACKUP_TARGETS.map((t) => t.key).filter((key) => key !== 'settings' && key !== 'other'),
+  ...SETTINGS_FILES
+])
+
+/**
+ * Top-level entries `other` leaves out: logs, caches and crash dumps the game
+ * or the loader write anew on every start, and that only make an archive
+ * bigger.
+ */
+const OTHER_SKIPPED = new Set(['logs', 'crash-reports', 'debug', 'downloads', '.fabric', '.mixin.out', 'natives', '.cache', 'session.lock'])
+
+/** One plain file or folder name, never a path or a drive. */
+function isPlainName(name: string): boolean {
+  return name !== '' && name !== '.' && name !== '..' && !/[\\/:*?"<>|\0]/.test(name)
+}
+
+function belongsToOther(name: string): boolean {
+  const lower = name.toLowerCase()
+  if (!isPlainName(name) || FIXED_NAMES.has(lower) || OTHER_SKIPPED.has(lower)) return false
+  if (/^(hs_err|replay)_pid\d+\.log$/.test(lower) || lower.endsWith('.dat_old') || lower.endsWith('.tmp')) return false
+  return true
+}
+
+/** The names directly inside a folder, or none if it cannot be read. */
+function topLevelNames(dir: string): string[] {
+  try {
+    return readdirSync(dir)
+  } catch {
+    return []
+  }
+}
+
+/**
+ * The entries at the top of the game folder that a list of keys stands for.
+ * `present` names what is there to choose from for `other`: the game folder
+ * when packing, the game folder and the archive together when restoring, so
+ * the restore also moves aside what was added since and brings back what was
+ * removed since.
+ */
+function pathsFor(includes: readonly string[], present: readonly string[]): string[] {
+  const out = new Set<string>()
+  for (const key of includes) {
+    if (key === 'settings') SETTINGS_FILES.forEach((name) => out.add(name))
+    else if (key === 'other') present.filter(belongsToOther).forEach((name) => out.add(name))
+    else out.add(key)
+  }
+  return [...out]
+}
+
+/**
+ * The backup keys an archive really holds, judged by its top-level entries.
+ * For archives that bring no list of their own, such as a backup uploaded on
+ * the cloud website: restored as "worlds and settings" by default, those two
+ * folders were moved aside even when the archive held something else
+ * entirely, and came back empty.
+ *
+ * Never `other`: an archive without a list is a zip someone put together by
+ * hand, and reading every unknown name in it as "the rest of the game folder"
+ * would move aside everything at the top of the instance on restore.
  */
 export async function foldersInArchive(file: string): Promise<string[]> {
   const roots = new Set<string>()
   for (const entry of await listEntriesStreaming(file)) {
     const parts = entry.name.replace(/\\/g, '/').split('/')
-    if (parts.length > 1 && BACKUP_TARGET_KEYS.has(parts[0])) roots.add(parts[0])
+    if (parts.length > 1 && FIXED_NAMES.has(parts[0]) && BACKUP_TARGET_KEYS.has(parts[0])) roots.add(parts[0])
+    if (parts.length === 1 && SETTINGS_FILES.includes(parts[0])) roots.add('settings')
   }
   return BACKUP_TARGETS.map((t) => t.key).filter((key) => roots.has(key))
 }
@@ -315,7 +391,7 @@ export function listBackups(instanceId?: string): BackupEntry[] {
 export interface CreateBackupOptions {
   name?: string
   reason?: BackupEntry['reason']
-  /** Folder keys from BACKUP_TARGETS; defaults to worlds and config. */
+  /** Keys from BACKUP_TARGETS; defaults to DEFAULT_BACKUP_INCLUDES. */
   includes?: string[]
 }
 
@@ -353,8 +429,16 @@ async function withInstanceLock<T>(instanceId: string, fn: () => Promise<T>): Pr
   }
 }
 
-/** Whether a folder holds at least one file anywhere below it, links not followed. */
+/**
+ * Whether a path is a file or a folder with at least one file anywhere below
+ * it, links not followed.
+ */
 function holdsAnyFile(dir: string): boolean {
+  try {
+    if (statSync(dir).isFile()) return true
+  } catch {
+    return false
+  }
   const stack = [dir]
   while (stack.length > 0) {
     const current = stack.pop() as string
@@ -475,7 +559,7 @@ async function createBackupUnlocked(
 ): Promise<BackupEntry> {
   const instance = getInstance(instanceId)
   const requested = options.includes?.length ? sanitizeIncludes(options.includes) : []
-  const includes = requested.length > 0 ? requested : ['saves', 'config']
+  const includes = requested.length > 0 ? requested : DEFAULT_BACKUP_INCLUDES
   const reason = options.reason ?? 'manual'
 
   // Same guard `restoreBackupUnlocked` has: a repair rewrites the same
@@ -501,7 +585,7 @@ async function createBackupUnlocked(
   // played on servers put a red "Sicherung fehlgeschlagen" into the task list
   // after every session, for an empty saves folder.
   const gameDirBefore = paths.gameDir(instanceId)
-  if (!includes.some((key) => holdsAnyFile(join(gameDirBefore, key)))) {
+  if (!pathsFor(includes, topLevelNames(gameDirBefore)).some((name) => holdsAnyFile(join(gameDirBefore, name)))) {
     throw new NothingToBackUpError(tr('Es gibt nichts zu sichern, die gewählten Ordner sind leer.', 'There is nothing to back up, the chosen folders are empty.'))
   }
 
@@ -529,7 +613,10 @@ async function createBackupUnlocked(
       const target = join(dir, fileName)
 
       const gameDir = paths.gameDir(instanceId)
-      const existing = includes.filter((key) => existsSync(join(gameDir, key)))
+      const present = topLevelNames(gameDir)
+      const presentPaths = (keys: readonly string[]): string[] =>
+        pathsFor(keys, present).filter((name) => existsSync(join(gameDir, name)))
+      const existing = includes.filter((key) => presentPaths([key]).length > 0)
 
       if (existing.length === 0) {
         throw new NothingToBackUpError(tr('Es gibt nichts zu sichern, die gewählten Ordner sind leer.', 'There is nothing to back up, the chosen folders are empty.'))
@@ -542,7 +629,7 @@ async function createBackupUnlocked(
           gameDir,
           target,
           {
-            include: existing,
+            include: presentPaths(existing),
             onSkip: (file) => skipped.push(file),
             onSkipLink: (file) => skippedLinks.push(file),
             // Without this, "Abbrechen" never reached the zip itself: the task
@@ -1136,8 +1223,13 @@ async function restoreBackupUnlocked(instanceId: string, backupId: string): Prom
         // `existsSync` above only says the file is there, not that it is intact.
         task.update(tr('Sicherung wird geprüft…', 'Checking backup…'), null)
         let entryCount = 0
+        // The top-level names inside the archive, for `other`: it moves aside
+        // whatever is there now and brings back whatever the archive holds.
+        const archiveNames = new Set<string>()
         try {
-          entryCount = (await listEntriesStreaming(archive)).length
+          const listed = await listEntriesStreaming(archive)
+          entryCount = listed.length
+          for (const item of listed) archiveNames.add(item.name.replace(/\\/g, '/').split('/')[0])
         } catch (err) {
           throw new Error(
             tr(
@@ -1153,7 +1245,9 @@ async function restoreBackupUnlocked(instanceId: string, backupId: string): Prom
         // 2. Safety net. A failure here used to be logged and ignored, which is
         // exactly the situation where the restore must NOT continue.
         task.update(tr('Aktueller Stand wird gesichert…', 'Backing up the current state…'), null)
-        const hasCurrentData = includes.some((key) => existsSync(join(paths.gameDir(instanceId), key)))
+        // Every entry at the top of the game folder this restore replaces.
+        const targets = pathsFor(includes, [...topLevelNames(paths.gameDir(instanceId)), ...archiveNames])
+        const hasCurrentData = targets.some((name) => existsSync(join(paths.gameDir(instanceId), name)))
         if (hasCurrentData) {
           try {
             // Unlocked on purpose: this restore already holds the instance
@@ -1192,10 +1286,10 @@ async function restoreBackupUnlocked(instanceId: string, backupId: string): Prom
         // anywhere below, this is what tells `recoverInterruptedRestores` on
         // the next startup what was about to happen and how to undo it,
         // instead of the parked originals sitting there forever unexplained.
-        const plan = includes.map((key) => ({ key, from: join(gameDir, key), to: join(parked, key) }))
+        const plan = targets.map((key) => ({ key, from: join(gameDir, key), to: join(parked, key) }))
         // Decided now, before anything moves: only these may be removed again
         // if the restore fails.
-        const newKeys = includes.filter((key) => !existsSync(join(gameDir, key)))
+        const newKeys = targets.filter((key) => !existsSync(join(gameDir, key)))
         writeJsonAtomic(journalFile(parked), {
           moved: plan.filter((item) => existsSync(item.from)),
           newKeys
@@ -1223,7 +1317,7 @@ async function restoreBackupUnlocked(instanceId: string, backupId: string): Prom
             // archive with entries outside `includes` (an older build, a hand
             // edit of the zip) wrote into folders that were never moved aside
             // and never backed up either.
-            new Set(includes)
+            new Set(targets)
           )
         } catch (err) {
           // Put everything back exactly as it was.

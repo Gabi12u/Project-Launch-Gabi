@@ -38,7 +38,12 @@
   --text-4: #7a819a;
   /* The accent as text: links and accent badges. The accent itself reached
      only 4.3:1 on the dark surfaces; fills and borders keep using it. */
-  --text-accent: #8f74ff;
+  --text-accent: #987eff;
+  /* Text on the accent and the fill behind it. Worked out per accent in
+     applyTheme (lib/store.ts); these are the values for the default purple. */
+  --on-accent: #ffffff;
+  --accent-fill: #674cd4;
+  --accent-fill-2: #a64cd4;
 
   /* Status */
   --ok: #3ddc97;
@@ -80,6 +85,8 @@
   --edge-strong: inset 0 1px 0 rgba(255, 255, 255, 0.13);
 
   --grad-accent: linear-gradient(135deg, var(--accent), var(--accent-2));
+  /* For anything with text on it. */
+  --grad-accent-fill: linear-gradient(135deg, var(--accent-fill), var(--accent-fill-2));
   --grad-surface: linear-gradient(168deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.018) 52%);
 
   /* Motion */

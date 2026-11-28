@@ -1053,7 +1053,9 @@ export async function launchInstance(options: LaunchOptions): Promise<void> {
       // but nothing ever acted on it. Runs in the background and only logs a
       // failure; the keep count in the settings trims the old ones.
       if (getSettings().automaticBackups && existsSync(paths.saves(instanceId))) {
-        const backUp = (): Promise<unknown> => createBackup(instanceId, { reason: 'automatic', includes: ['saves'] })
+        // The settings and the server list ride along: tiny, and a session is
+        // also when key bindings or the server list change.
+        const backUp = (): Promise<unknown> => createBackup(instanceId, { reason: 'automatic', includes: ['saves', 'settings'] })
         void backUp()
           .catch(async (first: unknown) => {
             // A session on a server leaves no world of its own behind, and

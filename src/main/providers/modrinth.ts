@@ -158,8 +158,16 @@ function buildFacets(query: SearchQuery): string {
   return JSON.stringify(facets)
 }
 
-function mapHit(hit: ModrinthSearchHit): SearchResultItem {
-  const type = toContentType(hit.project_type)
+/**
+ * `searchedAs` is the kind the search asked for. Modrinth lists many popular
+ * data packs (VeinMiner, Terralith, Tectonic) as a mod too and names "mod" as
+ * their type even in a data pack search, so "Installieren" in the data pack
+ * tab put the mod into the mods folder with its dependencies and never asked
+ * for a world. The search facet already guarantees the project has the kind
+ * that was asked for.
+ */
+function mapHit(hit: ModrinthSearchHit, searchedAs?: ContentType | 'modpack'): SearchResultItem {
+  const type = searchedAs ?? toContentType(hit.project_type)
   return {
     provider: 'modrinth',
     projectId: hit.project_id,
@@ -245,7 +253,7 @@ export async function search(query: SearchQuery): Promise<{ items: SearchResultI
   // `.map` and take the whole merged search down with it, instead of leaving
   // the other provider's results standing.
   const hits = Array.isArray(response.hits) ? response.hits : []
-  return { items: hits.map(mapHit), total: response.total_hits ?? hits.length }
+  return { items: hits.map((hit) => mapHit(hit, query.type)), total: response.total_hits ?? hits.length }
 }
 
 export async function getProject(projectId: string): Promise<ProjectDetails> {
@@ -395,7 +403,12 @@ export async function bestVersionFor(
   // shaders "iris" or "optifine" and data packs "datapack" as their loader,
   // so the filter found nothing for them in any modded instance, and
   // "Installieren" failed while updates never showed up.
+  //
+  // A data pack only takes the files published as one: a project that is a
+  // mod and a data pack at once lists both, and the newest was often the
+  // mod's jar, which then went into a world as a data pack.
   const loaderOk = (v: ProjectVersion): boolean =>
+    type === 'datapack' ? v.loaders.length === 0 || v.loaders.includes('datapack') :
     type !== 'mod' ||
     loader === 'vanilla' ||
     v.loaders.length === 0 ||

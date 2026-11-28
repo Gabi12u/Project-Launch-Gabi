@@ -3782,6 +3782,28 @@ export const KNOWN_ISSUES_EN: Record<string, { title: string; detail: string }> 
       'a cloud backup on another PC, or restores the backup of a deleted instance, gets the worlds and ' +
       'mods back, but default settings and an empty server list. "Config" only means the config folder of ' +
       'the mods. Workaround: take the two files from the instance folder by hand.'
+  },
+  'details-pakete-keine-version': {
+    title: "In the detail window, resource packs, shaders and data packs found no version for instances with a mod loader",
+    detail:
+      'Opening the details of a resource pack, a shader or a data pack from Modrinth in Discover or in ' +
+      'the "Find content" tab of an instance with Fabric, Forge, NeoForge or Quilt showed "There is no ' +
+      'release for Minecraft ...". The filter "Compatible only" required every version to name the mod ' +
+      'loader of the instance. Only mods do that, resource packs name "minecraft" there, shaders for ' +
+      'example "iris" and data packs "datapack". The same applied in the right-click menu of an installed ' +
+      'pack under "Choose version…". The "Install" button on the card in the list was not affected. ' +
+      'Workaround: turn off the filter "Compatible only" in the detail window and choose the version for ' +
+      'your Minecraft version.'
+  },
+  'duplizieren-ohne-rueckmeldung': {
+    title: "Duplicating a large instance ran for a long time without any feedback",
+    detail:
+      'Through the right-click menu in the instance list, the launcher showed nothing while duplicating ' +
+      'until the copy was finished, no progress and no entry among the running tasks. For an instance ' +
+      'with large worlds, many mods or resource packs this easily takes a minute, 48 seconds were ' +
+      'measured for 727 MB in 8000 files. During that time it looked as if the click had done nothing, ' +
+      'and the copy only appeared in the list at the end. Closing the launcher before that left no copy. ' +
+      'Workaround: after the click, wait until the message "Instance duplicated" appears.'
   }
 }
 

@@ -655,6 +655,14 @@ export interface ZipFolderOptions {
  */
 export const ZIP_TEMP_SUFFIX = '.zip-part'
 
+function isDirectorySafe(path: string): boolean {
+  try {
+    return statSync(path).isDirectory()
+  } catch {
+    return false
+  }
+}
+
 function walk(dir: string, out: string[] = [], onSymlink?: (full: string) => void): string[] {
   if (!existsSync(dir)) return out
   for (const name of readdirSync(dir)) {
@@ -704,7 +712,21 @@ export async function zipFolder(
 
   const files: string[] = []
   const links: string[] = []
-  for (const rootDir of roots) walk(rootDir, files, (full) => links.push(full))
+  for (const rootDir of roots) {
+    // A root can be a single file too, such as options.txt. `walk` lists
+    // folders only and gave up on a file with ENOTDIR. A linked file at the
+    // root is reported like any link further down; a linked folder at the
+    // root is still walked as before.
+    let stats: ReturnType<typeof lstatSync>
+    try {
+      stats = lstatSync(rootDir)
+    } catch {
+      continue
+    }
+    if (stats.isFile()) files.push(rootDir)
+    else if (stats.isSymbolicLink() && !isDirectorySafe(rootDir)) links.push(rootDir)
+    else walk(rootDir, files, (full) => links.push(full))
+  }
 
   for (const full of links) {
     const rel = relative(sourceDir, full).split(sep).join('/')

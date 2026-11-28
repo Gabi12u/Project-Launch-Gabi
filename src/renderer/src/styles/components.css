@@ -253,8 +253,8 @@
   height: 20px;
   padding: 0 6px;
   border-radius: var(--r-full);
-  background: var(--grad-accent);
-  color: #fff;
+  background: var(--grad-accent-fill);
+  color: var(--on-accent);
   font-size: 11px;
   font-weight: 700;
   display: grid;
@@ -312,12 +312,12 @@
   border-radius: var(--r-xs);
   flex-shrink: 0;
   image-rendering: pixelated;
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  background: var(--grad-accent-fill);
   display: grid;
   place-items: center;
   font-weight: 700;
   font-size: 13px;
-  color: #fff;
+  color: var(--on-accent);
   overflow: hidden;
 }
 
@@ -399,9 +399,9 @@
 }
 
 .btn.primary {
-  background: var(--grad-accent);
+  background: var(--grad-accent-fill);
   border-color: transparent;
-  color: #fff;
+  color: var(--on-accent);
   box-shadow: 0 6px 20px -8px var(--accent-glow), var(--edge-strong);
 }
 
@@ -488,8 +488,8 @@
   font-size: 17px;
   font-weight: 760;
   letter-spacing: 0.06em;
-  color: #fff;
-  background: var(--grad-accent);
+  color: var(--on-accent);
+  background: var(--grad-accent-fill);
   box-shadow:
     0 12px 38px -10px var(--accent-glow),
     inset 0 1px 0 rgba(255, 255, 255, 0.26);
@@ -532,6 +532,7 @@
 
 .btn-play.stop {
   background: linear-gradient(135deg, #ff5f78, #d63a63);
+  color: #fff;
   box-shadow: 0 12px 38px -10px rgba(255, 95, 120, 0.6);
 }
 

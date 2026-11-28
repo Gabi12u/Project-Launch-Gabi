@@ -386,8 +386,18 @@ export function applyTheme(settings: LauncherSettings): void {
   root.dataset.motion = settings.reduceMotion ? 'reduced' : 'full'
 
   const accent = settings.accentColor || '#7c5cff'
+  const accent2 = shiftHue(accent, 28)
   root.style.setProperty('--accent', accent)
-  root.style.setProperty('--accent-2', shiftHue(accent, 28))
+  root.style.setProperty('--accent-2', accent2)
+  // Text on the accent was always white: 1.3:1 on yellow or orange, and
+  // below 4.5:1 even on the default purple. Buttons and badges with text now
+  // take a fill and a text colour worked out for the chosen accent.
+  const fill = readableFill(accent, accent2)
+  root.style.setProperty('--accent-fill', fill.from)
+  root.style.setProperty('--accent-fill-2', fill.to)
+  root.style.setProperty('--on-accent', fill.text)
+  // Links and accent badges stayed purple whatever accent was chosen.
+  root.style.setProperty('--text-accent', readableAccentText(accent))
   root.style.setProperty('--accent-soft', withAlpha(accent, 0.16))
   root.style.setProperty('--accent-line', withAlpha(accent, 0.42))
   root.style.setProperty('--accent-glow', withAlpha(accent, 0.55))
@@ -402,6 +412,73 @@ function hexToRgb(hex: string): [number, number, number] {
   const full = clean.length === 3 ? clean.split('').map((c) => c + c).join('') : clean
   const value = parseInt(full, 16)
   return [(value >> 16) & 255, (value >> 8) & 255, value & 255]
+}
+
+type Rgb = [number, number, number]
+const WHITE: Rgb = [255, 255, 255]
+const BLACK: Rgb = [0, 0, 0]
+/** Dark text on light accents, the same tone as the app background. */
+const TEXT_ON_LIGHT = '#10111a'
+/**
+ * A card as accent text sits on it: the dark themes all land close to this
+ * once their translucent surfaces are laid over the background.
+ */
+const CARD = '#1a1b23'
+/** WCAG's 4.5:1 for normal text, with a little room for rounding. */
+const MIN_CONTRAST = 4.55
+
+function mixHex(hex: string, toward: Rgb, amount: number): string {
+  const rgb = hexToRgb(hex)
+  return `#${rgb.map((c, i) => Math.round(c + (toward[i] - c) * amount).toString(16).padStart(2, '0')).join('')}`
+}
+
+function luminance(hex: string): number {
+  const [r, g, b] = hexToRgb(hex).map((value) => {
+    const c = value / 255
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+function contrast(a: string, b: string): number {
+  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+  return (light + 0.05) / (dark + 0.05)
+}
+
+/**
+ * The gradient and the text colour for text on the accent, readable at
+ * 4.5:1 on both ends of the gradient. White stays wherever a little black
+ * in the fill is enough (purple, blue, magenta); lighter accents get dark
+ * text instead, which keeps them their own colour rather than turning them
+ * muddy.
+ */
+function readableFill(from: string, to: string): { from: string; to: string; text: string } {
+  const fits = (text: string, a: string, b: string): boolean => contrast(text, a) >= MIN_CONTRAST && contrast(text, b) >= MIN_CONTRAST
+  for (let step = 0; step <= 20; step++) {
+    const a = mixHex(from, BLACK, step / 100)
+    const b = mixHex(to, BLACK, step / 100)
+    if (fits('#ffffff', a, b)) return { from: a, to: b, text: '#ffffff' }
+  }
+  for (let step = 0; step <= 100; step++) {
+    const a = mixHex(from, WHITE, step / 100)
+    const b = mixHex(to, WHITE, step / 100)
+    if (fits(TEXT_ON_LIGHT, a, b)) return { from: a, to: b, text: TEXT_ON_LIGHT }
+  }
+  return { from, to, text: TEXT_ON_LIGHT }
+}
+
+/**
+ * The accent as text on the dark cards, lightened just enough to read at
+ * 4.5:1, also on an accent badge, whose tinted background is a little
+ * lighter than the card.
+ */
+function readableAccentText(accent: string): string {
+  const badge = mixHex(CARD, hexToRgb(accent) as Rgb, 0.16)
+  for (let step = 0; step <= 100; step++) {
+    const text = mixHex(accent, WHITE, step / 100)
+    if (contrast(text, badge) >= MIN_CONTRAST + 0.05) return text
+  }
+  return '#ffffff'
 }
 
 export function withAlpha(hex: string, alpha: number): string {

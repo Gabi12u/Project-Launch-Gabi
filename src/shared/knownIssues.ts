@@ -5830,7 +5830,7 @@ export const KNOWN_ISSUES: KnownIssue[] = [
       'und auch beim voreingestellten Lila liegt er unter dem üblichen Mindestwert. Dazu blieben Verweise ' +
       'und Akzent-Abzeichen immer lila, egal welche Akzentfarbe gewählt war. Abhilfe bis zur Reparatur: in ' +
       'den Einstellungen unter Darstellung eine dunklere Akzentfarbe wählen, etwa Blau.',
-    state: 'investigating',
+    state: 'fixing',
     since: '2026-11-20'
   },
   {
@@ -5841,7 +5841,7 @@ export const KNOWN_ISSUES: KnownIssue[] = [
       'ohne Internetverbindung nach einigen Sekunden „Alles aktuell“, obwohl sie keinen einzigen Mod prüfen ' +
       'konnte. Den Hinweis auf die fehlende Verbindung gab es erst ab drei gescheiterten Mods in Folge. Wer ' +
       'sicher gehen will, prüft erneut, sobald die Verbindung wieder steht.',
-    state: 'investigating',
+    state: 'fixing',
     since: '2026-11-22'
   },
   {
@@ -5854,7 +5854,7 @@ export const KNOWN_ISSUES: KnownIssue[] = [
       'Mod-Ordner der Instanz, statt nach der Welt zu fragen und das Data Pack dort einzuspielen. In einer ' +
       'Instanz mit passendem Mod-Loader wirkt die Mod-Fassung meist genauso, in einer Vanilla-Instanz ' +
       'bleibt sie wirkungslos.',
-    state: 'investigating',
+    state: 'fixing',
     since: '2026-11-22'
   },
   {
@@ -5880,7 +5880,7 @@ export const KNOWN_ISSUES: KnownIssue[] = [
       'Fenster war 131 Pixel zu breit und 141 Pixel zu hoch, der Knopf zum Schließen lag außerhalb. ' +
       'Betroffen sind etwa 1366x768 ab 125 % und 1920x1080 ab 175 %. Abhilfe: das Fenster maximieren ' +
       '(Doppelklick auf die Titelleiste oder Windows-Taste + Pfeil nach oben), dann passt es.',
-    state: 'investigating',
+    state: 'fixing',
     since: '2026-11-22',
     platforms: ['Windows']
   },
@@ -5892,7 +5892,7 @@ export const KNOWN_ISSUES: KnownIssue[] = [
       'blieb trotzdem anklickbar und nahm die vorher gewählte, nun unsichtbare Version mit in den nächsten ' +
       'Schritt. Wer nicht aufpasste, legte so eine andere Version an als gedacht. Die gewählte Version ' +
       'steht im nächsten Schritt oben, dort lässt sie sich prüfen.',
-    state: 'investigating',
+    state: 'fixing',
     since: '2026-11-20'
   },
   {
@@ -5902,7 +5902,7 @@ export const KNOWN_ISSUES: KnownIssue[] = [
       'Der Assistent für eine neue Instanz schloss sich in jedem Schritt sofort bei Esc, beim Kreuz oder ' +
       'bei einem Klick neben das Fenster. Version, Mod-Loader, Name, Symbol und Arbeitsspeicher waren dann ' +
       'weg, ohne dass gefragt wurde, ob man wirklich abbrechen will.',
-    state: 'investigating',
+    state: 'fixing',
     since: '2026-11-20'
   },
   {
@@ -5913,7 +5913,7 @@ export const KNOWN_ISSUES: KnownIssue[] = [
       'offenem Menü die Tabulatortaste und dann Enter, führte der Launcher nicht den Knopf aus, auf dem der ' +
       'Fokus stand, sondern den markierten Menüeintrag. Der erste Eintrag ist „Spielen“, so konnte statt ' +
       'etwa „Als Favorit markieren“ das Spiel starten. Mit der Maus bedient tritt das nicht auf.',
-    state: 'investigating',
+    state: 'fixing',
     since: '2026-11-20'
   },
   {
@@ -5925,7 +5925,7 @@ export const KNOWN_ISSUES: KnownIssue[] = [
       'einer Datei ohne Modpack-Inhalt hieß es nur, „modrinth.index.json“ fehle, ohne zu sagen, was ' +
       'stattdessen zu tun ist. Gemeint ist in beiden Fällen: die Datei ist kein Modpack oder unvollständig. ' +
       'Abhilfe: das Modpack erneut herunterladen, als .mrpack von Modrinth oder als ZIP von CurseForge.',
-    state: 'investigating',
+    state: 'fixing',
     since: '2026-11-20'
   },
   {
@@ -5970,7 +5970,36 @@ export const KNOWN_ISSUES: KnownIssue[] = [
       'einer gelöschten Instanz einspielt, bekommt Welten und Mods zurück, aber Standard-Einstellungen ' +
       'und eine leere Serverliste. „Konfiguration“ meint nur den config-Ordner der Mods. Abhilfe: die ' +
       'beiden Dateien von Hand aus dem Instanzordner mitnehmen.',
-    state: 'investigating',
+    state: 'fixing',
+    since: '2026-11-28'
+  },
+  {
+    id: 'details-pakete-keine-version',
+    title: 'Im Detailfenster fanden Ressourcenpakete, Shader und Data Packs bei Instanzen mit Mod-Loader keine Version',
+    detail:
+      'Öffnete man in Entdecken oder im Reiter „Inhalte finden“ einer Instanz mit Fabric, Forge, NeoForge ' +
+      'oder Quilt die Details eines Ressourcenpakets, eines Shaders oder eines Data Packs von Modrinth, ' +
+      'stand dort „Für Minecraft ... gibt es keine Veröffentlichung“. Der Filter „Nur kompatible“ ' +
+      'verlangte, dass jede Version den Mod-Loader der Instanz nennt. Das tun nur Mods, Ressourcenpakete ' +
+      'nennen dort „minecraft“, Shader etwa „iris“ und Data Packs „datapack“. Dasselbe galt im ' +
+      'Rechtsklick-Menü eines installierten Pakets unter „Version wählen…“. Der Knopf „Installieren“ auf ' +
+      'der Karte in der Liste war nicht betroffen. Abhilfe: im Detailfenster den Filter „Nur kompatible“ ' +
+      'ausschalten und die Version für deine Minecraft-Version wählen.',
+    state: 'fixing',
+    since: '2026-11-28'
+  },
+  {
+    id: 'duplizieren-ohne-rueckmeldung',
+    title: 'Duplizieren einer großen Instanz lief lange ohne jede Rückmeldung',
+    detail:
+      'Über das Rechtsklick-Menü in der Instanzliste zeigte der Launcher beim Duplizieren nichts an, bis ' +
+      'die Kopie fertig war, keinen Fortschritt und keinen Eintrag bei den laufenden Aufgaben. Bei einer ' +
+      'Instanz mit großen Welten, vielen Mods oder Ressourcenpaketen dauert das leicht eine Minute, ' +
+      'gemessen wurden 48 Sekunden für 727 MB in 8000 Dateien. In dieser Zeit sah es aus, als hätte der ' +
+      'Klick nichts bewirkt, und die Kopie erschien erst am Ende in der Liste. Wer den Launcher vorher ' +
+      'schloss, bekam keine Kopie. Abhilfe: nach dem Klick warten, bis die Meldung „Instanz dupliziert“ ' +
+      'erscheint.',
+    state: 'fixing',
     since: '2026-11-28'
   }
 ]

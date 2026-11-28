@@ -73,7 +73,10 @@ export function VersionPicker({
     const versionOk =
       version.gameVersions.length === 0 ||
       version.gameVersions.some((v) => (looseLine ? sameVersionLine(mcVersion, v) : gameVersionMatches(mcVersion, v)))
+    // Only mods name a mod loader; see `loaderFits` in ContentBrowser.
     const loaderOk =
+      item.type === 'datapack' ? version.loaders.length === 0 || version.loaders.includes('datapack') :
+      item.type !== 'mod' ||
       version.loaders.length === 0 ||
       loader === 'vanilla' ||
       version.loaders.includes(loader) ||

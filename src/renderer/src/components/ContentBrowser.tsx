@@ -764,7 +764,13 @@ function ProjectModal({
       version.gameVersions.length === 0 ||
       version.gameVersions.some((v) => (looseLine ? sameVersionLine(mcVersion, v) : gameVersionMatches(mcVersion, v)))
 
+    // Only mods name a mod loader. Resource packs name "minecraft", shaders
+    // "iris" or "optifine" and data packs "datapack", so with the loader
+    // demanded for every kind, every one of their versions was hidden in a
+    // Fabric or Forge instance. Same rule as `bestVersionFor`.
     const loaderFits = (version: (typeof versions)[number]): boolean =>
+      item.type === 'datapack' ? version.loaders.length === 0 || version.loaders.includes('datapack') :
+      item.type !== 'mod' ||
       !loader ||
       loader === 'vanilla' ||
       version.loaders.length === 0 ||

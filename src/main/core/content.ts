@@ -1008,6 +1008,11 @@ export async function checkUpdates(instanceId: string, task?: Task, announceFail
   // rejected CurseForge key, a rate limit, a server error. Each used to count
   // as "no update", and the page said "Alles aktuell".
   const unchecked: { name: string; reason: string }[] = []
+  // Counted apart from `unanswered`, which resets: with only one or two mods
+  // the three-in-a-row limit was never reached, and a check without a single
+  // answer ended with "Alles aktuell".
+  let answered = 0
+  const unreachable: string[] = []
 
   for (const item of instance.content) {
     if (item.keepVersion) {
@@ -1037,6 +1042,7 @@ export async function checkUpdates(instanceId: string, task?: Task, announceFail
         updated.push({ ...item, update: null })
       }
       unanswered = 0
+      answered++
     } catch (err) {
       logger.warn(`Update-Prüfung für ${item.name} fehlgeschlagen:`, err)
       updated.push(item)
@@ -1044,6 +1050,7 @@ export async function checkUpdates(instanceId: string, task?: Task, announceFail
       // rejected CurseForge key is an answer, and counting it ended the whole
       // check with "no connection" while the internet was fine.
       if (err instanceof NetworkError) {
+        unreachable.push(item.name)
         if (++unanswered >= 3) gaveUp = true
       } else {
         unanswered = 0
@@ -1060,7 +1067,18 @@ export async function checkUpdates(instanceId: string, task?: Task, announceFail
   const scanned = new Map(updated.map((item) => [item.id, item]))
   // The loader itself, looked up before the merge below, which must not wait
   // on the network between reading the record and writing it back.
-  const loaderUpdate = gaveUp ? instance.loaderUpdate : await newerLoaderBuild(instance)
+  // Nothing reached a server at all: the same as giving up, however few mods
+  // there were.
+  const offline = gaveUp || (unreachable.length > 0 && answered === 0 && unchecked.length === 0)
+  if (!offline) {
+    for (const name of unreachable) {
+      unchecked.push({
+        name,
+        reason: tr('Keine Verbindung zu Modrinth oder CurseForge.', 'No connection to Modrinth or CurseForge.')
+      })
+    }
+  }
+  const loaderUpdate = offline ? instance.loaderUpdate : await newerLoaderBuild(instance)
   const current = getInstance(instanceId)
   // Moved to another version or loader while this ran ("Version ändern"):
   // every marker was looked up for the old game and none of them applies.
@@ -1084,7 +1102,7 @@ export async function checkUpdates(instanceId: string, task?: Task, announceFail
   const result = persist({ ...current, content: merged, loaderUpdate: sameGame ? loaderUpdate : current.loaderUpdate })
   const count = merged.filter((c) => c.update).length
   logger.info(`${count} Updates für ${current.name} gefunden`)
-  if (unchecked.length > 0 && announceFailures && !gaveUp) {
+  if (unchecked.length > 0 && announceFailures && !offline) {
     const one = unchecked.length === 1
     notify(
       'warning',
@@ -1099,7 +1117,7 @@ export async function checkUpdates(instanceId: string, task?: Task, announceFail
       { route: `/instances/${instanceId}` }
     )
   }
-  if (gaveUp) {
+  if (offline) {
     throw new UpdateCheckOfflineError(
       tr(
         'Die Updates konnten nicht vollständig geprüft werden, weil keine Verbindung zu Modrinth oder CurseForge besteht. Prüfe deine Internetverbindung.',

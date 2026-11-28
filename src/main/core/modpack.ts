@@ -208,7 +208,12 @@ function contentTypeFromPath(path: string): ContentType {
 export async function importMrpack(archivePath: string, nameOverride?: string, ownsArchive = false): Promise<Instance> {
   const index = await readEntryJson<MrpackIndex>(archivePath, 'modrinth.index.json')
   if (!index) {
-    throw new Error(tr('Das ist kein gültiges .mrpack-Archiv (modrinth.index.json fehlt).', 'This is not a valid .mrpack archive (modrinth.index.json is missing).'))
+    throw new Error(
+      tr(
+        'Diese Datei ist kein vollständiges Modrinth-Modpack, ihr fehlt die Liste der Mods (modrinth.index.json). Lade das Modpack erneut herunter.',
+        'This file is not a complete Modrinth modpack, it lacks the list of mods (modrinth.index.json). Download the modpack again.'
+      )
+    )
   }
   if (!Array.isArray(index.files)) {
     throw new Error(tr('Die Dateiliste im .mrpack fehlt oder ist beschädigt.', 'The file list in the .mrpack is missing or damaged.'))
@@ -915,7 +920,14 @@ export async function analyzeModpackFile(archivePath: string): Promise<ImportAna
         {
           level: 'blocker',
           title: tr('Das Archiv konnte nicht gelesen werden', 'The archive could not be read'),
-          detail: err instanceof Error ? err.message : String(err)
+          detail: (err as NodeJS.ErrnoException | null)?.code
+            ? err instanceof Error
+              ? err.message
+              : String(err)
+            : tr(
+                'Die Datei ist beschädigt oder unvollständig. Lade sie erneut herunter.',
+                'The file is damaged or incomplete. Download it again.'
+              )
         }
       ]
     }
@@ -1140,18 +1152,39 @@ export async function importModpack(
 ): Promise<Instance> {
   if (!existsSync(archivePath)) throw new Error(tr('Die Datei existiert nicht.', 'The file does not exist.'))
 
-  const ext = extname(archivePath).toLowerCase()
-  if (ext === '.mrpack') return importMrpack(archivePath, nameOverride, ownsArchive)
+  // Read once up front for every kind of file. A damaged or cut-off download
+  // otherwise reached the user as the zip library's own English text
+  // ("ADM-ZIP: Invalid or unsupported zip format"), even in the German UI.
+  // An error with a system code (locked, no access) is a different problem
+  // and keeps its own message.
+  let entries: Awaited<ReturnType<typeof listEntriesAnySize>>
+  try {
+    entries = await listEntriesAnySize(archivePath)
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException | null)?.code) throw err
+    logger.warn(`Modpack-Datei ${archivePath} lässt sich nicht als Archiv lesen:`, err)
+    throw new Error(
+      tr(
+        'Diese Datei ist beschädigt oder unvollständig und kein lesbares Modpack. Lade das Modpack erneut herunter, als .mrpack von Modrinth oder als ZIP von CurseForge.',
+        'This file is damaged or incomplete and not a readable modpack. Download the modpack again, as an .mrpack from Modrinth or as a ZIP from CurseForge.'
+      )
+    )
+  }
 
-  const entries = await listEntriesAnySize(archivePath)
-  if (entries.some((e) => e.name === 'modrinth.index.json')) {
+  const ext = extname(archivePath).toLowerCase()
+  if (ext === '.mrpack' || entries.some((e) => e.name === 'modrinth.index.json')) {
     return importMrpack(archivePath, nameOverride, ownsArchive)
   }
   if (entries.some((e) => e.name === 'manifest.json')) {
     return importCurseForgeZip(archivePath, nameOverride, ownsArchive)
   }
 
-  throw new Error(tr('Unbekanntes Modpack-Format. Unterstützt werden .mrpack und CurseForge-Zips.', 'Unknown modpack format. Supported are .mrpack and CurseForge zips.'))
+  throw new Error(
+    tr(
+      'Diese Datei ist kein Modpack. Unterstützt werden .mrpack-Dateien von Modrinth und Modpack-ZIPs von CurseForge. Einen Instanzordner aus einem anderen Launcher übernimmst du unter Instanzen mit dem Knopf „Ordner“.',
+      'This file is not a modpack. Supported are .mrpack files from Modrinth and modpack ZIPs from CurseForge. To take over an instance folder from another launcher, use the "Folder" button under Instances.'
+    )
+  )
 }
 
 /* ------------------------------------------------------------------ *

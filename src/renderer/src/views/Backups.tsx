@@ -16,14 +16,20 @@ const REASON_LABELS: Record<BackupEntry['reason'], string> = {
   cloud: tr('Aus der Cloud', 'From the cloud')
 }
 
+/** Same keys and order as `BACKUP_TARGETS` in the main process. */
 const FOLDER_LABELS: Record<string, string> = {
   saves: tr('Welten', 'Worlds'),
   config: tr('Konfiguration', 'Config'),
+  settings: tr('Spieleinstellungen und Serverliste', 'Game settings and server list'),
   mods: tr('Mods', 'Mods'),
   resourcepacks: tr('Resourcepacks', 'Resource packs'),
   shaderpacks: tr('Shader', 'Shaders'),
-  screenshots: 'Screenshots'
+  screenshots: 'Screenshots',
+  other: tr('Weitere Daten', 'Other data')
 }
+
+const ALL_KEYS = Object.keys(FOLDER_LABELS)
+const DEFAULT_KEYS = ['saves', 'config', 'settings']
 
 /**
  * A modded game whose backup left the mods out. Downloaded as a new instance
@@ -482,16 +488,13 @@ export function BackupsView(): JSX.Element {
               </div>
             ) : (
               <>
+                {tr('In', 'In')} <strong>{restoring.instanceName}</strong>{' '}
                 {tr(
-                  pluralise(restoring.includes.length, 'Der Ordner', 'Die Ordner'),
-                  pluralise(restoring.includes.length, 'The folder', 'The folders')
+                  `wird der Stand vom ${formatDateTime(restoring.createdAt)} eingespielt für:`,
+                  `the state from ${formatDateTime(restoring.createdAt)} is restored for:`
                 )}{' '}
-                <strong>{restoring.includes.map((k) => FOLDER_LABELS[k] ?? k).join(', ')}</strong>{' '}
-                {tr('in', 'in')} <strong>{restoring.instanceName}</strong>{' '}
-                {tr(
-                  `${pluralise(restoring.includes.length, 'wird', 'werden')} durch den Stand vom ${formatDateTime(restoring.createdAt)} ersetzt. Der aktuelle Stand wird vorher automatisch gesichert.`,
-                  `${pluralise(restoring.includes.length, 'is', 'are')} replaced with the state from ${formatDateTime(restoring.createdAt)}. The current state is backed up automatically first.`
-                )}
+                <strong>{restoring.includes.map((k) => FOLDER_LABELS[k] ?? k).join(', ')}</strong>.{' '}
+                {tr('Der aktuelle Stand wird vorher automatisch gesichert.', 'The current state is backed up automatically first.')}
               </>
             )
           ) : null
@@ -1012,7 +1015,7 @@ function CreateBackupModal({
   const { instances, tasks } = useStore()
   const [target, setTarget] = useState(instanceId ?? '')
   const [name, setName] = useState('')
-  const [includes, setIncludes] = useState<string[]>(['saves', 'config'])
+  const [includes, setIncludes] = useState<string[]>(DEFAULT_KEYS)
   const [busy, setBusy] = useState(false)
 
   // `createBackup` already runs under `withTask`, with real progress from
@@ -1030,7 +1033,7 @@ function CreateBackupModal({
     if (instanceId) {
       setTarget(instanceId)
       setName('')
-      setIncludes(['saves', 'config'])
+      setIncludes(DEFAULT_KEYS)
     }
   }, [instanceId])
 
@@ -1102,6 +1105,14 @@ function CreateBackupModal({
         <div className="field">
           <label className="label" id="bk-inhalte">{tr('Inhalte', 'Contents')}</label>
           <div role="group" aria-labelledby="bk-inhalte" className="row gap-8 wrap">
+            <button
+              className={`badge ${includes.length === ALL_KEYS.length ? 'accent' : ''}`}
+              style={{ cursor: 'pointer', height: 30, padding: '0 12px' }}
+              onClick={() => setIncludes(includes.length === ALL_KEYS.length ? DEFAULT_KEYS : ALL_KEYS)}
+              aria-pressed={includes.length === ALL_KEYS.length}
+            >
+              {tr('Alles', 'Everything')}
+            </button>
             {Object.entries(FOLDER_LABELS).map(([key, label]) => (
               <button
                 key={key}
@@ -1116,8 +1127,8 @@ function CreateBackupModal({
           </div>
           <span className="hint">
             {tr(
-              'Welten und Konfiguration reichen meist. Mods mitzusichern macht das Archiv deutlich größer.',
-              'Worlds and config are usually enough. Including mods makes the archive much bigger.'
+              'Welten, Konfiguration und Spieleinstellungen reichen meist. Mods und weitere Daten machen das Archiv deutlich größer. Weitere Daten sind alles andere im Instanzordner, etwa Karten von Minimap-Mods, Aufnahmen und Data Packs; Logs und Zwischenspeicher bleiben draußen.',
+              'Worlds, config and game settings are usually enough. Mods and other data make the archive much bigger. Other data is everything else in the instance folder, such as maps from minimap mods, recordings and data packs; logs and caches are left out.'
             )}
           </span>
         </div>

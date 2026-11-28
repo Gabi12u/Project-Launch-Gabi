@@ -58,8 +58,29 @@ export function ContextMenu({ x, y, items, onClose }: Props): JSX.Element {
     [items]
   )
   useLayoutEffect(() => {
-    setCursor(0)
+    setCursor(Math.max(0, items.findIndex((item) => !item.disabled)))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [x, y, signature])
+
+  // The menu never had keyboard focus, while Enter was read on the whole
+  // window: open menu, Tab to some other button, Enter, and the highlighted
+  // entry ran instead of that button. "Spielen" is the first entry. Focus now
+  // sits on the highlighted entry and follows it, and goes back to where it
+  // was when the menu closes.
+  const opener = useRef<HTMLElement | null>(null)
+  if (opener.current === null) opener.current = document.activeElement as HTMLElement | null
+  useEffect(() => {
+    if (!pos.ready) return
+    const entries = ref.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')
+    entries?.[cursor]?.focus({ preventScroll: true })
+  }, [cursor, pos.ready])
+  useEffect(
+    () => () => {
+      const previous = opener.current
+      if (previous && previous.isConnected && previous !== document.body) previous.focus({ preventScroll: true })
+    },
+    []
+  )
 
   useLayoutEffect(() => {
     const el = ref.current
@@ -87,6 +108,13 @@ export function ContextMenu({ x, y, items, onClose }: Props): JSX.Element {
         onClose()
         return
       }
+      // Leaving a menu with Tab closes it, as menus do on Windows; focus
+      // goes back to where it was before.
+      if (event.key === 'Tab') {
+        event.preventDefault()
+        onClose()
+        return
+      }
       const usable = items.filter((item) => !item.disabled)
       if (usable.length === 0) return
 
@@ -105,6 +133,9 @@ export function ContextMenu({ x, y, items, onClose }: Props): JSX.Element {
         return
       }
       if (event.key === 'Enter' || event.key === ' ') {
+        // Only while the menu has focus. Anything focused elsewhere answers
+        // its own Enter.
+        if (!ref.current?.contains(document.activeElement)) return
         const item = items[cursor]
         if (item && !item.disabled) {
           event.preventDefault()
@@ -153,6 +184,7 @@ export function ContextMenu({ x, y, items, onClose }: Props): JSX.Element {
             item.separated ? ' separated' : ''
           }`}
           disabled={item.disabled}
+          tabIndex={index === cursor ? 0 : -1}
           title={item.disabled ? item.disabledReason : undefined}
           onMouseEnter={() => !item.disabled && setCursor(index)}
           onClick={() => {

@@ -1,4 +1,4 @@
-import { BrowserWindow, app, dialog, nativeTheme, shell } from 'electron'
+import { BrowserWindow, app, dialog, nativeTheme, screen, shell } from 'electron'
 import { existsSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { EVENTS } from '@shared/ipc'
@@ -154,12 +154,29 @@ if (!gotLock) {
  * Window
  * ------------------------------------------------------------------ */
 
+/** The size the layout is made for, and the smallest it is tested at. */
+const WINDOW_SIZE = { width: 1360, height: 860 }
+const WINDOW_MIN = { width: 1040, height: 660 }
+
+/**
+ * The minimum size, never larger than the space a display has. With Windows
+ * scaling at 125 % or 150 % that space shrinks in the units windows are
+ * measured in: on 1366x768 at 125 % it is about 1093x582. A fixed minimum of
+ * 1040x660 then won over the smaller start size Electron picks, and the
+ * window hung over the screen edge with the close button outside.
+ */
+function minimumFor(area: Electron.Rectangle): { width: number; height: number } {
+  return { width: Math.min(WINDOW_MIN.width, area.width), height: Math.min(WINDOW_MIN.height, area.height) }
+}
+
 function createWindow(): BrowserWindow {
+  const area = screen.getPrimaryDisplay().workArea
+  const minimum = minimumFor(area)
   const window = new BrowserWindow({
-    width: 1360,
-    height: 860,
-    minWidth: 1040,
-    minHeight: 660,
+    width: Math.min(WINDOW_SIZE.width, area.width),
+    height: Math.min(WINDOW_SIZE.height, area.height),
+    minWidth: minimum.width,
+    minHeight: minimum.height,
     show: false,
     frame: false,
     backgroundColor: '#0a0b12',
@@ -189,6 +206,18 @@ function createWindow(): BrowserWindow {
   })
 
   setMainWindow(window)
+
+  // Moved to another display, or the scaling changed while open: the minimum
+  // follows the display the window is on now.
+  const refitMinimum = (): void => {
+    if (window.isDestroyed()) return
+    const next = minimumFor(screen.getDisplayMatching(window.getBounds()).workArea)
+    const [width, height] = window.getMinimumSize()
+    if (width !== next.width || height !== next.height) window.setMinimumSize(next.width, next.height)
+  }
+  window.on('moved', refitMinimum)
+  screen.on('display-metrics-changed', refitMinimum)
+  window.on('closed', () => screen.removeListener('display-metrics-changed', refitMinimum))
 
   window.on('ready-to-show', () => {
     // Minimized into the taskbar rather than never shown: a window that was
