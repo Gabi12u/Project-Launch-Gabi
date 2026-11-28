@@ -5039,6 +5039,13 @@ footer .grow { flex: 1; }
       "state": "fixed",
       "since": "2026-11-26",
       "fixedIn": "1.0.27"
+    },
+    {
+      "id": "backup-ohne-einstellungen-und-serverliste",
+      "title": "Sicherungen und Cloud-Backups nahmen Spieleinstellungen und Serverliste nicht mit",
+      "detail": "Eine Sicherung enthält nur die Ordner, die man auswählt: Welten, Konfiguration, Mods, Resourcepacks, Shader und Screenshots. Die Datei options.txt mit Grafik-Einstellungen und Tastenbelegung und die Datei servers.dat mit der Serverliste liegen in keinem dieser Ordner und kamen deshalb nie mit. Wer ein Cloud-Backup auf einem anderen PC herunterlädt oder die Sicherung einer gelöschten Instanz einspielt, bekommt Welten und Mods zurück, aber Standard-Einstellungen und eine leere Serverliste. „Konfiguration“ meint nur den config-Ordner der Mods. Abhilfe: die beiden Dateien von Hand aus dem Instanzordner mitnehmen.",
+      "state": "investigating",
+      "since": "2026-11-28"
     }
   ];
   var ISSUE_LABEL = {
@@ -9074,6 +9081,13 @@ footer .grow { flex: 1; }
       "state": "fixed",
       "since": "2026-11-26",
       "fixedIn": "1.0.27"
+    },
+    {
+      "id": "backup-ohne-einstellungen-und-serverliste",
+      "title": "Backups and cloud backups did not include the game settings and the server list",
+      "detail": "A backup only holds the folders you pick: worlds, config, mods, resource packs, shaders and screenshots. The file options.txt with graphics settings and key bindings and the file servers.dat with the server list are in none of these folders, so they never came along. Anyone who downloads a cloud backup on another PC, or restores the backup of a deleted instance, gets the worlds and mods back, but default settings and an empty server list. \"Config\" only means the config folder of the mods. Workaround: take the two files from the instance folder by hand.",
+      "state": "investigating",
+      "since": "2026-11-28"
     }
   ];
   var ISSUE_LABEL_EN = {

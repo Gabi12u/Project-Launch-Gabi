@@ -5958,6 +5958,20 @@ export const KNOWN_ISSUES: KnownIssue[] = [
     state: 'fixed',
     since: '2026-11-26',
     fixedIn: '1.0.27'
+  },
+  {
+    id: 'backup-ohne-einstellungen-und-serverliste',
+    title: 'Sicherungen und Cloud-Backups nahmen Spieleinstellungen und Serverliste nicht mit',
+    detail:
+      'Eine Sicherung enthält nur die Ordner, die man auswählt: Welten, Konfiguration, Mods, ' +
+      'Resourcepacks, Shader und Screenshots. Die Datei options.txt mit Grafik-Einstellungen und ' +
+      'Tastenbelegung und die Datei servers.dat mit der Serverliste liegen in keinem dieser Ordner und ' +
+      'kamen deshalb nie mit. Wer ein Cloud-Backup auf einem anderen PC herunterlädt oder die Sicherung ' +
+      'einer gelöschten Instanz einspielt, bekommt Welten und Mods zurück, aber Standard-Einstellungen ' +
+      'und eine leere Serverliste. „Konfiguration“ meint nur den config-Ordner der Mods. Abhilfe: die ' +
+      'beiden Dateien von Hand aus dem Instanzordner mitnehmen.',
+    state: 'investigating',
+    since: '2026-11-28'
   }
 ]
 

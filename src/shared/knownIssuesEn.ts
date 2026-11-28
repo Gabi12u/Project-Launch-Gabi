@@ -3772,6 +3772,16 @@ export const KNOWN_ISSUES_EN: Record<string, { title: string; detail: string }> 
       'Minecraft 1.20.5 to 1.21.11 Mojang has not replaced the library so far. Workaround: only accept ' +
       'resource packs from servers you trust. Minecraft asks before downloading, unless you allowed them ' +
       'for a server in the server list for good.'
+  },
+  'backup-ohne-einstellungen-und-serverliste': {
+    title: "Backups and cloud backups did not include the game settings and the server list",
+    detail:
+      'A backup only holds the folders you pick: worlds, config, mods, resource packs, shaders and ' +
+      'screenshots. The file options.txt with graphics settings and key bindings and the file servers.dat ' +
+      'with the server list are in none of these folders, so they never came along. Anyone who downloads ' +
+      'a cloud backup on another PC, or restores the backup of a deleted instance, gets the worlds and ' +
+      'mods back, but default settings and an empty server list. "Config" only means the config folder of ' +
+      'the mods. Workaround: take the two files from the instance folder by hand.'
   }
 }
 
