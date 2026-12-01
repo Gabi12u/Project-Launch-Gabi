@@ -585,6 +585,13 @@ async function createBackupUnlocked(
   // played on servers put a red "Sicherung fehlgeschlagen" into the task list
   // after every session, for an empty saves folder.
   const gameDirBefore = paths.gameDir(instanceId)
+  // An automatic backup is there for the worlds. With the settings riding
+  // along there is always something to pack, and a player only on servers
+  // got a settings-only backup after every session, pushing the last one
+  // with a world out of the kept ones.
+  if (reason === 'automatic' && includes.includes('saves') && !holdsAnyFile(join(gameDirBefore, 'saves'))) {
+    throw new NothingToBackUpError(tr('Es gibt keine Welt zu sichern.', 'There is no world to back up.'))
+  }
   if (!pathsFor(includes, topLevelNames(gameDirBefore)).some((name) => holdsAnyFile(join(gameDirBefore, name)))) {
     throw new NothingToBackUpError(tr('Es gibt nichts zu sichern, die gewählten Ordner sind leer.', 'There is nothing to back up, the chosen folders are empty.'))
   }
@@ -1039,13 +1046,22 @@ function recoverOneInterruptedRestore(instanceId: string, staging: string): bool
     return false
   }
 
-  // Paths are rebuilt from the known folder keys, not taken from the journal:
+  // Paths are rebuilt from the journal's names, never taken from its paths:
   // it is a file on disk, and a damaged or edited one must not be able to
-  // point these deletes and renames anywhere else.
+  // point these deletes and renames anywhere else. A name is a single plain
+  // file or folder name at the top of the game folder: since settings and
+  // "other" a restore parks options.txt or a mod's data folder too, and
+  // accepting only the fixed folder keys skipped those, then deleted the
+  // staging folder with the parked originals inside.
   const gameDir = paths.gameDir(instanceId)
   let ok = true
   for (const entry of journal.moved) {
-    if (!BACKUP_TARGET_KEYS.has(entry.key)) continue
+    if (typeof entry?.key !== 'string' || !isPlainName(entry.key)) {
+      // Not understood, so the staging folder must stay for a person to look at.
+      logger.warn(`Unbekannter Eintrag im Journal ${staging}, Zwischenordner bleibt liegen`)
+      ok = false
+      continue
+    }
     const item = { key: entry.key, from: join(gameDir, entry.key), to: join(staging, entry.key) }
     // The parked copy missing means the rename that would have created it
     // never ran, so `from`, whatever is there, is the untouched original.
@@ -1094,7 +1110,7 @@ function recoverOneInterruptedRestore(instanceId: string, staging: string): bool
   }
 
   for (const key of journal.newKeys) {
-    if (!BACKUP_TARGET_KEYS.has(key)) continue
+    if (typeof key !== 'string' || !isPlainName(key)) continue
     try {
       rmSync(join(gameDir, key), { recursive: true, force: true })
     } catch (err) {

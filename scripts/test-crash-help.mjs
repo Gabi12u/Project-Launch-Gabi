@@ -463,6 +463,24 @@ try {
   makeInstance('minecraft', '1.21.11', [xOld])
   makeInstance('raten', '1.21.11', [zoom, odd])
   makeInstance('quilt', '1.21.11', [zoom, flkCur, xOld], 'quilt')
+  // MaLiLib 0.29.7 rules out Sodium before 0.9.1; Sodium is held at 0.9.0.
+  // Seen for real on 2026-12-01 right after "Updates installieren".
+  const mlib296 = release('mlib', 'ml-296', '0.29.6', ['26.2'], '2026-09-04T00:00:00Z', 'malilib')
+  const mlib297 = release('mlib', 'ml-297', '0.29.7', ['26.2'], '2026-11-30T00:00:00Z', 'malilib')
+  const sodi090 = release('sodi', 'so-090', 'mc26.2-0.9.0-fabric', ['26.2'], '2026-08-01T00:00:00Z', 'sodium')
+  const sodi092 = release('sodi', 'so-092', 'mc26.2-0.9.2-fabric', ['26.2'], '2026-09-11T00:00:00Z', 'sodium')
+  globalThis.__lgAll.mlib = [mlib297, mlib296]
+  globalThis.__lgBest.mlib = () => mlib297
+  globalThis.__lgAll.sodi = [sodi092, sodi090]
+  globalThis.__lgBest.sodi = () => (globalThis.__lgNoNewSodium ? sodi090 : sodi092)
+  NAMES.mlib = 'MaLiLib'
+  NAMES.sodi = 'Sodium'
+  for (const id of ['konflikt', 'zurueck', 'ausschalten']) {
+    makeInstance(id, '26.2', [mlib297, sodi090])
+    const record = JSON.parse(readFileSync(p.instanceFile(id), 'utf8'))
+    record.content[1].keepVersion = true
+    writeFileSync(p.instanceFile(id), JSON.stringify(record))
+  }
   // Fabric API 0.140 carries Fabric Rendering 4.0.0 as a nested jar, and
   // Iris asks for 5.0.0 or later of that module.
   const apiOld = release('P7dR8mSH', 'api-0', '0.140.0+1.21.11', ['1.21.11'], '2026-09-01T00:00:00Z', 'fabric-api', ['fabric'], {
@@ -1040,6 +1058,40 @@ More details:
   check(/0\.20\.0 oder neuer|0\.20\.0 or later/.test(loaderFailure) && /0\.19\.5/.test(loaderFailure), `Gewählte Version mit zu neuem Loader: ${loaderFailure || 'installiert'}`)
   check(kotlIn()?.versionId === 'kt-11' && !readdirSync(p.mods('loaderalt')).includes('kt-12.jar'), 'Eine abgelehnte Version liegt trotzdem im Mods-Ordner')
   notes.push(`Update mit zu neuem Fabric Loader: stattdessen ${kotlIn()?.versionId}; gewählt: "${loaderFailure}"`)
+
+  // --- 25. Two mods that rule each other out: update the other one ---------------------
+  const CLASH = (low) => [
+    '[23:54:41] [main/ERROR]: Incompatible mods found!',
+    'net.fabricmc.loader.impl.FormattedException: Some of your mods are incompatible with the game or each other!',
+    'A potential solution has been determined, this may resolve your problem:',
+    `\t - Replace mod 'MaLiLib' (malilib) 0.29.7 with any version between ${low}- (inclusive) and 0.30.0- (exclusive) that is compatible with:`,
+    '\t\t - sodium 0.9.0+mc26.2',
+    'More details:',
+    "\t - Mod 'MaLiLib' (malilib) 0.29.7 is incompatible with any version before 0.9.1- of mod 'Sodium' (sodium), yet a conflicting version is present: 0.9.0+mc26.2!"
+  ].join('\n')
+  check((await crashed('konflikt', CLASH('0.29.7'))) === true, 'Konflikt: kein Vorschlag')
+  report = await compat.checkCompatibility('konflikt')
+  const clashIssue = report.issues.find((i) => i.id.startsWith('crash-'))
+  notes.push(`Konflikt MaLiLib/Sodium: ${clashIssue?.title} / ${clashIssue?.detail} / ${clashIssue?.fix?.label}`)
+  check(clashIssue?.fix?.kind === 'install-version' && clashIssue.fix.versionId === 'so-092', `Konflikt: statt Sodium-Update ${JSON.stringify(clashIssue?.fix)}`)
+  await content.applyFix('konflikt', clashIssue.fix)
+  const sodiAfter = instances.getInstance('konflikt').content.find((c) => c.projectId === 'sodi')
+  check(sodiAfter?.versionId === 'so-092' && !sodiAfter?.keepVersion, `Konflikt: Sodium danach ${sodiAfter?.versionId}, festgehalten ${sodiAfter?.keepVersion}`)
+
+  // No newer Sodium, but Fabric allows an older MaLiLib: go back to it.
+  globalThis.__lgNoNewSodium = true
+  await crashed('zurueck', CLASH('0.29.0'))
+  report = await compat.checkCompatibility('zurueck')
+  const backIssue = report.issues.find((i) => i.id.startsWith('crash-'))
+  notes.push(`Konflikt ohne neueres Sodium: ${backIssue?.fix?.label}`)
+  check(backIssue?.fix?.kind === 'install-version' && backIssue.fix.versionId === 'ml-296', `Zurückwechseln: ${JSON.stringify(backIssue?.fix)}`)
+
+  // Neither: switching off stays the last resort.
+  await crashed('ausschalten', CLASH('0.29.7'))
+  report = await compat.checkCompatibility('ausschalten')
+  const offIssue = report.issues.find((i) => i.id.startsWith('crash-'))
+  check(offIssue?.fix?.kind === 'disable-content', `Ohne Ausweg: ${JSON.stringify(offIssue?.fix)}`)
+  globalThis.__lgNoNewSodium = false
 
   // --- 24. A new start while the last crash is still worked out ----------------------
   const pending = crashed('apifehlt', MODULE_MISSING)

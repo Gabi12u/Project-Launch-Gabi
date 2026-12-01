@@ -6001,6 +6001,43 @@ export const KNOWN_ISSUES: KnownIssue[] = [
       'erscheint.',
     state: 'fixing',
     since: '2026-11-28'
+  },
+  {
+    id: 'absturzhilfe-konflikt-nur-ausschalten',
+    title: 'Die Absturzhilfe bot bei zwei unverträglichen Mods nur das Ausschalten an statt einer passenden Version',
+    detail:
+      'Meldete Fabric beim Start, dass ein Mod bestimmte Versionen eines anderen Mods nicht verträgt, ' +
+      'etwa MaLiLib 0.29.7 und Sodium vor 0.9.1, suchte die Absturzhilfe nur nach einer neueren Version ' +
+      'des ersten Mods. Gab es keine, schlug sie vor, ihn auszuschalten, auch wenn ein Update des anderen ' +
+      'Mods das Problem gelöst hätte. Abhilfe: den anderen Mod aktualisieren. Ist seine Version ' +
+      'festgehalten, vorher per Rechtsklick „Updates wieder zulassen“ wählen.',
+    state: 'fixing',
+    since: '2026-12-02'
+  },
+  {
+    id: 'update-ohne-vertraeglichkeitspruefung',
+    title: '„Updates installieren“ spielte Mod-Versionen ein, die einen anderen installierten Mod ausschließen',
+    detail:
+      'Ein Mod-Update wurde nur auf die Minecraft-Version und den Fabric Loader geprüft, nicht darauf, ob ' +
+      'die neue Version einen anderen installierten Mod ausdrücklich ausschließt. So kam MaLiLib 0.29.7 ' +
+      'in eine Instanz mit festgehaltenem Sodium 0.9.0, obwohl MaLiLib 0.29.7 Sodium vor 0.9.1 nicht ' +
+      'verträgt, und das Spiel startete danach nicht mehr. Abhilfe: den anderen Mod ebenfalls ' +
+      'aktualisieren, oder den aktualisierten Mod per Rechtsklick unter „Version wählen…“ zurückstellen.',
+    state: 'investigating',
+    since: '2026-12-02'
+  },
+  {
+    id: 'ordner-import-unlesbare-ordner',
+    title: 'Der Ordner-Import ließ unlesbare Unterordner wie saves stillschweigend weg',
+    detail:
+      'Konnte der Launcher beim Übernehmen einer Instanz aus Prism, MultiMC oder einem .minecraft-Ordner ' +
+      'einen Unterordner nicht lesen, etwa weil er unter Linux oder macOS einem anderen Benutzer gehört, ' +
+      'übersprang er ihn ohne Hinweis und meldete den Import als abgeschlossen. Die Welten oder ' +
+      'Einstellungen darin fehlten dann in der neuen Instanz. Lag im Ordner eine besondere Datei wie eine ' +
+      'Named Pipe, blieb der Import hängen. Abhilfe: dem eigenen Benutzer vor dem Import die Leserechte ' +
+      'am Ordner geben.',
+    state: 'fixing',
+    since: '2026-12-02'
   }
 ]
 

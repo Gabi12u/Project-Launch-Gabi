@@ -96,6 +96,8 @@ try {
   const voll = makeInstance('voll')
   const server = makeInstance('nur-server')
   const alt = makeInstance('alt')
+  const absturz = makeInstance('absturz')
+  const ohneWelt = makeInstance('ohne-welt')
 
   put(join(voll, 'saves', 'Welt', 'level.dat'), 'WELT')
   put(join(voll, 'config', 'sodium.json'), 'MODKONFIG')
@@ -194,6 +196,44 @@ try {
   const found = await backups.foldersInArchive(handZip)
   check(JSON.stringify(found) === JSON.stringify(['saves', 'settings']), `Handarchiv gelesen als ${JSON.stringify(found)}`)
   notes.push(`Handarchiv: ${found.join(', ')}`)
+
+  // --- 7. Crash in the middle of a restore -----------------------------
+  // The restore had parked options.txt and a mod's data folder; the next
+  // start must bring them back, not delete the staging folder with them.
+  const staging = join(paths.paths.instanceBackups('absturz'), 'restore-abcd1234')
+  put(join(staging, 'options.txt'), 'ORIGINAL EINSTELLUNG')
+  put(join(staging, 'journeymap', 'karte.dat'), 'ORIGINAL KARTE')
+  put(join(absturz, 'options.txt'), 'HALB ENTPACKT')
+  put(join(absturz, 'neu-aus-sicherung', 'x.txt'), 'NEU')
+  writeFileSync(
+    join(staging, 'journal.json'),
+    JSON.stringify({
+      moved: [
+        { key: 'options.txt', from: join(absturz, 'options.txt'), to: join(staging, 'options.txt') },
+        { key: 'journeymap', from: join(absturz, 'journeymap'), to: join(staging, 'journeymap') }
+      ],
+      newKeys: ['neu-aus-sicherung']
+    })
+  )
+  const recovered = backups.recoverInterruptedRestores()
+  check(recovered.includes('absturz'), `Nach Absturz nicht wiederhergestellt: ${JSON.stringify(recovered)}`)
+  check(read(join(absturz, 'options.txt')) === 'ORIGINAL EINSTELLUNG', `options.txt nach Absturz: ${read(join(absturz, 'options.txt'))}`)
+  check(read(join(absturz, 'journeymap', 'karte.dat')) === 'ORIGINAL KARTE', 'journeymap nach Absturz nicht zurück')
+  check(!existsSync(join(absturz, 'neu-aus-sicherung')), 'Halb entpackter neuer Ordner blieb stehen')
+  notes.push(`Absturz beim Einspielen: zurückgeholt für ${recovered.join(', ')}`)
+
+  // --- 8. Automatic backup without a world -----------------------------
+  mkdirSync(join(ohneWelt, 'saves'), { recursive: true })
+  put(join(ohneWelt, 'servers.dat'), 'NUR SERVER')
+  let automaticError = null
+  try {
+    await backups.createBackup('ohne-welt', { reason: 'automatic', includes: ['saves', 'settings'] })
+  } catch (err) {
+    automaticError = err
+  }
+  check(automaticError instanceof backups.NothingToBackUpError, 'Automatische Sicherung ohne Welt wurde trotzdem angelegt')
+  const manual = await backups.createBackup('ohne-welt', { includes: ['saves', 'settings'] })
+  check((await namesIn('ohne-welt', manual)).includes('servers.dat'), 'Manuelle Sicherung ohne Welt nahm die Serverliste nicht mit')
 } catch (err) {
   problems.push(`Testlauf abgebrochen: ${err?.stack ?? err}`)
 } finally {

@@ -3804,6 +3804,33 @@ export const KNOWN_ISSUES_EN: Record<string, { title: string; detail: string }> 
       'measured for 727 MB in 8000 files. During that time it looked as if the click had done nothing, ' +
       'and the copy only appeared in the list at the end. Closing the launcher before that left no copy. ' +
       'Workaround: after the click, wait until the message "Instance duplicated" appears.'
+  },
+  'absturzhilfe-konflikt-nur-ausschalten': {
+    title: "The crash help only offered to switch a mod off when two mods did not work together, instead of a fitting version",
+    detail:
+      'When Fabric reported at launch that a mod does not work with certain versions of another mod, for ' +
+      'example MaLiLib 0.29.7 and Sodium before 0.9.1, the crash help only looked for a newer version of ' +
+      'the first mod. If there was none, it suggested switching it off, even when an update of the other ' +
+      'mod would have solved the problem. Workaround: update the other mod. If its version is held, first ' +
+      'choose "Allow updates again" in its right-click menu.'
+  },
+  'update-ohne-vertraeglichkeitspruefung': {
+    title: "\"Install updates\" put in mod versions that rule out another installed mod",
+    detail:
+      'A mod update was only checked against the Minecraft version and the Fabric Loader, not against ' +
+      'whether the new version explicitly rules out another installed mod. That is how MaLiLib 0.29.7 got ' +
+      'into an instance with Sodium 0.9.0 held, although MaLiLib 0.29.7 does not work with Sodium before ' +
+      '0.9.1, and the game no longer started afterwards. Workaround: update the other mod as well, or set ' +
+      'the updated mod back with "Choose version…" in its right-click menu.'
+  },
+  'ordner-import-unlesbare-ordner': {
+    title: "The folder import silently left out unreadable subfolders such as saves",
+    detail:
+      'When the launcher could not read a subfolder while taking over an instance from Prism, MultiMC or ' +
+      'a .minecraft folder, for instance because it belongs to another user on Linux or macOS, it skipped ' +
+      'it without a word and reported the import as finished. The worlds or settings inside were then ' +
+      'missing from the new instance. A special file such as a named pipe in the folder made the import ' +
+      'hang. Workaround: give your own user read permission on the folder before importing.'
   }
 }
 

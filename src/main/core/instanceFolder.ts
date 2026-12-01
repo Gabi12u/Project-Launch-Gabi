@@ -1171,7 +1171,11 @@ async function copyGameFiles(
     let entries: Dirent[]
     try {
       entries = await readdir(source, { withFileTypes: true })
-    } catch {
+    } catch (err) {
+      // A folder that cannot be read (no permission, for instance owned by
+      // root after the launcher once ran with sudo) used to be dropped
+      // without a word, and the import reported success without the worlds.
+      if ((err as NodeJS.ErrnoException)?.code !== 'ENOENT') failed.push(rel || '.')
       continue
     }
 
@@ -1283,6 +1287,10 @@ async function copyGameFiles(
         stack.push(childRel)
         continue
       }
+
+      // Named pipes, sockets and devices are no game data. Opening a pipe
+      // for reading waits for a writer, and the import froze there for good.
+      if (!entry.isFile()) continue
 
       try {
         await mkdir(join(target, '..'), { recursive: true })
@@ -1446,8 +1454,8 @@ export async function importInstanceFolder(
         [
           failed.length > 0
             ? tr(
-                `${failed.length} ${one ? 'Datei ließ' : 'Dateien ließen'} sich nicht kopieren, vermutlich weil ein anderes Programm sie geöffnet hält: ${shown}.`,
-                `${failed.length} ${one ? 'file' : 'files'} could not be copied, probably because another program keeps ${one ? 'it' : 'them'} open: ${shown}.`
+                `${failed.length} ${one ? 'Datei oder Ordner ließ' : 'Dateien oder Ordner ließen'} sich nicht kopieren, etwa weil ein anderes Programm sie geöffnet hält oder die Leserechte fehlen: ${shown}.`,
+                `${failed.length} ${one ? 'file or folder' : 'files or folders'} could not be copied, for instance because another program keeps ${one ? 'it' : 'them'} open or read permission is missing: ${shown}.`
               )
             : '',
           skippedLinks > 0

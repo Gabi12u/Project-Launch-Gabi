@@ -89,7 +89,8 @@ export interface Requirement {
 /** One step that would help. Only Fabric names these itself. */
 export type Solution =
   | { kind: 'replace'; mod: LoaderMod; range: string }
-  | { kind: 'refit'; mod: LoaderMod }
+  /** `range`: Fabric's own bounds for the replacement, when it names any. */
+  | { kind: 'refit'; mod: LoaderMod; range?: string }
   | { kind: 'install'; mod: LoaderMod; range: string }
   | { kind: 'remove'; mod: LoaderMod }
 
@@ -169,7 +170,7 @@ export function parseFabricReport(text: string): LoaderReport | null {
       // Swapping for a different mod altogether is rare and has no version
       // to look up, so it stays a line in the log.
       if (/^(?:mod )?'/.test(target)) continue
-      if (REFIT_TAIL.test(target)) solutions.push({ kind: 'refit', mod })
+      if (REFIT_TAIL.test(target)) solutions.push({ kind: 'refit', mod, range: target.replace(REFIT_TAIL, '') })
       else solutions.push({ kind: 'replace', mod, range: target })
     } else if ((m = INSTALL.exec(line))) {
       const named = new RegExp(REF).exec(m[1])
@@ -1019,17 +1020,68 @@ async function resolveSolution(
     // A declared conflict is answered the same way: a version of the mod
     // that no longer names the other one.
     const clash = report.details.find((d) => d.kind === 'breaks' && same(d.mod, solution.mod))
+    const breaks = clash ? rangeFor(report.source, clash.range) : null
     const why = clash
-      ? tr(
-          `Laut seinen Entwicklern verträgt sich ${target.name} nicht mit ${clash.dep.name}.`,
-          `According to its developers ${target.name} does not work with ${clash.dep.name}.`
-        )
+      ? clash.present.length > 0
+        ? tr(
+            `Laut seinen Entwicklern verträgt sich ${target.name} nicht mit der installierten Version ${clash.present.join(', ')} von ${clash.dep.name}.`,
+            `According to its developers ${target.name} does not work with the installed version ${clash.present.join(', ')} of ${clash.dep.name}.`
+          )
+        : tr(
+            `Laut seinen Entwicklern verträgt sich ${target.name} nicht mit ${clash.dep.name}.`,
+            `According to its developers ${target.name} does not work with ${clash.dep.name}.`
+          )
       : needs.length
         ? tr(`${target.name} verlangt ${needs.join(', ')}.`, `${target.name} asks for ${needs.join(', ')}.`)
         : tr(`${target.name} passt nicht zu dieser Instanz.`, `${target.name} does not fit this instance.`)
     const title = clash
       ? tr(`${target.name} verträgt sich nicht mit ${clash.dep.name}`, `${target.name} does not work with ${clash.dep.name}`)
       : tr(`${target.name} passt nicht zu Minecraft ${instance.mcVersion}`, `${target.name} does not fit Minecraft ${instance.mcVersion}`)
+
+    // A conflict with an older build of the other mod, the usual case right
+    // after an update: a newer build of that other mod answers it. Only a
+    // newer build of this one was looked for, the newest was the one just
+    // installed, and switching it off was the only step left on offer.
+    const other = clash ? find(clash.dep) : undefined
+    if (other && breaks && other.provider !== 'local' && other.projectId) {
+      const otherProvider = other.provider as 'modrinth' | 'curseforge'
+      try {
+        const newest = await bestVersionFor(otherProvider, other.projectId, instance.mcVersion, instance.loader, 'mod')
+        const own = newest ? modVersionOf(newest.versionNumber, instance.mcVersion) : null
+        if (newest && own && !breaks.test(own) && newerThanInstalled(newest, other)) {
+          return withWatch(
+            {
+              id,
+              severity: 'error',
+              title,
+              detail: `${why} ${tr(
+                `${other.name} ${newest.versionNumber} ist neuer und davon nicht betroffen.`,
+                `${other.name} ${newest.versionNumber} is newer and not affected.`
+              )}${
+                other.keepVersion
+                  ? tr(
+                      ` ${other.name} war auf der alten Version festgehalten, das Update hebt das auf.`,
+                      ` ${other.name} was held at the old version, the update lifts that.`
+                    )
+                  : ''
+              }`,
+              contentId: other.id,
+              fix: {
+                kind: 'install-version',
+                label: tr(`${other.name} auf ${newest.versionNumber} aktualisieren`, `Update ${other.name} to ${newest.versionNumber}`),
+                provider: otherProvider,
+                projectId: other.projectId,
+                contentId: other.id,
+                versionId: newest.versionId
+              }
+            },
+            [target, other]
+          )
+        }
+      } catch (err) {
+        logger.warn(`Neuere Version von ${other.name} nicht nachgeschlagen:`, err)
+      }
+    }
 
     if (target.provider !== 'local' && target.projectId) {
       const provider = target.provider as 'modrinth' | 'curseforge'
@@ -1057,6 +1109,50 @@ async function resolveSolution(
           },
           [target]
         )
+      }
+
+      // An older build inside the bounds Fabric itself named, for instance
+      // the one before an update. Held afterwards, or the next update check
+      // brings the clashing one straight back.
+      const allowed = solution.range ? rangeFor(report.source, solution.range) : null
+      if (allowed) {
+        try {
+          const installedAt = target.releasedAt ? new Date(target.releasedAt).getTime() : Number.POSITIVE_INFINITY
+          const older = (await getVersions(provider, target.projectId))
+            .filter((v) => v.versionId !== target.versionId && fitsInstance(instance, v))
+            .filter((v) => new Date(v.releasedAt).getTime() < installedAt)
+            .filter((v) => {
+              const own = modVersionOf(v.versionNumber, instance.mcVersion)
+              return own !== null && allowed.test(own)
+            })
+            .sort((a, b) => new Date(b.releasedAt).getTime() - new Date(a.releasedAt).getTime())
+          const pick = older.find((v) => v.releaseType === 'release') ?? older[0]
+          if (pick) {
+            return withWatch(
+              {
+                id,
+                severity: 'error',
+                title,
+                detail: `${why} ${tr(
+                  `${target.name} ${pick.versionNumber} ist älter und kann das beheben. ${target.name} bleibt danach auf dieser Version, bis du Updates wieder zulässt.`,
+                  `${target.name} ${pick.versionNumber} is older and may fix this. ${target.name} then stays on that version until you allow updates again.`
+                )}`,
+                contentId: target.id,
+                fix: {
+                  kind: 'install-version',
+                  label: tr(`Auf ${pick.versionNumber} zurückwechseln`, `Go back to ${pick.versionNumber}`),
+                  provider,
+                  projectId: target.projectId,
+                  contentId: target.id,
+                  versionId: pick.versionId
+                }
+              },
+              [target]
+            )
+          }
+        } catch (err) {
+          logger.warn(`Ältere Versionen von ${target.name} nicht nachgeschlagen:`, err)
+        }
       }
     }
     return withWatch(

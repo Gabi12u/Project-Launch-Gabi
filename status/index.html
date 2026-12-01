@@ -5060,6 +5060,27 @@ footer .grow { flex: 1; }
       "detail": "Über das Rechtsklick-Menü in der Instanzliste zeigte der Launcher beim Duplizieren nichts an, bis die Kopie fertig war, keinen Fortschritt und keinen Eintrag bei den laufenden Aufgaben. Bei einer Instanz mit großen Welten, vielen Mods oder Ressourcenpaketen dauert das leicht eine Minute, gemessen wurden 48 Sekunden für 727 MB in 8000 Dateien. In dieser Zeit sah es aus, als hätte der Klick nichts bewirkt, und die Kopie erschien erst am Ende in der Liste. Wer den Launcher vorher schloss, bekam keine Kopie. Abhilfe: nach dem Klick warten, bis die Meldung „Instanz dupliziert“ erscheint.",
       "state": "fixing",
       "since": "2026-11-28"
+    },
+    {
+      "id": "absturzhilfe-konflikt-nur-ausschalten",
+      "title": "Die Absturzhilfe bot bei zwei unverträglichen Mods nur das Ausschalten an statt einer passenden Version",
+      "detail": "Meldete Fabric beim Start, dass ein Mod bestimmte Versionen eines anderen Mods nicht verträgt, etwa MaLiLib 0.29.7 und Sodium vor 0.9.1, suchte die Absturzhilfe nur nach einer neueren Version des ersten Mods. Gab es keine, schlug sie vor, ihn auszuschalten, auch wenn ein Update des anderen Mods das Problem gelöst hätte. Abhilfe: den anderen Mod aktualisieren. Ist seine Version festgehalten, vorher per Rechtsklick „Updates wieder zulassen“ wählen.",
+      "state": "fixing",
+      "since": "2026-12-02"
+    },
+    {
+      "id": "update-ohne-vertraeglichkeitspruefung",
+      "title": "„Updates installieren“ spielte Mod-Versionen ein, die einen anderen installierten Mod ausschließen",
+      "detail": "Ein Mod-Update wurde nur auf die Minecraft-Version und den Fabric Loader geprüft, nicht darauf, ob die neue Version einen anderen installierten Mod ausdrücklich ausschließt. So kam MaLiLib 0.29.7 in eine Instanz mit festgehaltenem Sodium 0.9.0, obwohl MaLiLib 0.29.7 Sodium vor 0.9.1 nicht verträgt, und das Spiel startete danach nicht mehr. Abhilfe: den anderen Mod ebenfalls aktualisieren, oder den aktualisierten Mod per Rechtsklick unter „Version wählen…“ zurückstellen.",
+      "state": "investigating",
+      "since": "2026-12-02"
+    },
+    {
+      "id": "ordner-import-unlesbare-ordner",
+      "title": "Der Ordner-Import ließ unlesbare Unterordner wie saves stillschweigend weg",
+      "detail": "Konnte der Launcher beim Übernehmen einer Instanz aus Prism, MultiMC oder einem .minecraft-Ordner einen Unterordner nicht lesen, etwa weil er unter Linux oder macOS einem anderen Benutzer gehört, übersprang er ihn ohne Hinweis und meldete den Import als abgeschlossen. Die Welten oder Einstellungen darin fehlten dann in der neuen Instanz. Lag im Ordner eine besondere Datei wie eine Named Pipe, blieb der Import hängen. Abhilfe: dem eigenen Benutzer vor dem Import die Leserechte am Ordner geben.",
+      "state": "fixing",
+      "since": "2026-12-02"
     }
   ];
   var ISSUE_LABEL = {
@@ -9116,6 +9137,27 @@ footer .grow { flex: 1; }
       "detail": "Through the right-click menu in the instance list, the launcher showed nothing while duplicating until the copy was finished, no progress and no entry among the running tasks. For an instance with large worlds, many mods or resource packs this easily takes a minute, 48 seconds were measured for 727 MB in 8000 files. During that time it looked as if the click had done nothing, and the copy only appeared in the list at the end. Closing the launcher before that left no copy. Workaround: after the click, wait until the message \"Instance duplicated\" appears.",
       "state": "fixing",
       "since": "2026-11-28"
+    },
+    {
+      "id": "absturzhilfe-konflikt-nur-ausschalten",
+      "title": "The crash help only offered to switch a mod off when two mods did not work together, instead of a fitting version",
+      "detail": "When Fabric reported at launch that a mod does not work with certain versions of another mod, for example MaLiLib 0.29.7 and Sodium before 0.9.1, the crash help only looked for a newer version of the first mod. If there was none, it suggested switching it off, even when an update of the other mod would have solved the problem. Workaround: update the other mod. If its version is held, first choose \"Allow updates again\" in its right-click menu.",
+      "state": "fixing",
+      "since": "2026-12-02"
+    },
+    {
+      "id": "update-ohne-vertraeglichkeitspruefung",
+      "title": "\"Install updates\" put in mod versions that rule out another installed mod",
+      "detail": "A mod update was only checked against the Minecraft version and the Fabric Loader, not against whether the new version explicitly rules out another installed mod. That is how MaLiLib 0.29.7 got into an instance with Sodium 0.9.0 held, although MaLiLib 0.29.7 does not work with Sodium before 0.9.1, and the game no longer started afterwards. Workaround: update the other mod as well, or set the updated mod back with \"Choose version…\" in its right-click menu.",
+      "state": "investigating",
+      "since": "2026-12-02"
+    },
+    {
+      "id": "ordner-import-unlesbare-ordner",
+      "title": "The folder import silently left out unreadable subfolders such as saves",
+      "detail": "When the launcher could not read a subfolder while taking over an instance from Prism, MultiMC or a .minecraft folder, for instance because it belongs to another user on Linux or macOS, it skipped it without a word and reported the import as finished. The worlds or settings inside were then missing from the new instance. A special file such as a named pipe in the folder made the import hang. Workaround: give your own user read permission on the folder before importing.",
+      "state": "fixing",
+      "since": "2026-12-02"
     }
   ];
   var ISSUE_LABEL_EN = {
