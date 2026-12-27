@@ -5830,8 +5830,9 @@ export const KNOWN_ISSUES: KnownIssue[] = [
       'und auch beim voreingestellten Lila liegt er unter dem üblichen Mindestwert. Dazu blieben Verweise ' +
       'und Akzent-Abzeichen immer lila, egal welche Akzentfarbe gewählt war. Abhilfe bis zur Reparatur: in ' +
       'den Einstellungen unter Darstellung eine dunklere Akzentfarbe wählen, etwa Blau.',
-    state: 'fixing',
-    since: '2026-11-20'
+    state: 'fixed',
+    since: '2026-11-20',
+    fixedIn: '1.0.28'
   },
   {
     id: 'update-pruefung-offline-alles-aktuell',
@@ -5841,8 +5842,9 @@ export const KNOWN_ISSUES: KnownIssue[] = [
       'ohne Internetverbindung nach einigen Sekunden „Alles aktuell“, obwohl sie keinen einzigen Mod prüfen ' +
       'konnte. Den Hinweis auf die fehlende Verbindung gab es erst ab drei gescheiterten Mods in Folge. Wer ' +
       'sicher gehen will, prüft erneut, sobald die Verbindung wieder steht.',
-    state: 'fixing',
-    since: '2026-11-22'
+    state: 'fixed',
+    since: '2026-11-22',
+    fixedIn: '1.0.28'
   },
   {
     id: 'data-packs-als-mod-installiert',
@@ -5854,8 +5856,9 @@ export const KNOWN_ISSUES: KnownIssue[] = [
       'Mod-Ordner der Instanz, statt nach der Welt zu fragen und das Data Pack dort einzuspielen. In einer ' +
       'Instanz mit passendem Mod-Loader wirkt die Mod-Fassung meist genauso, in einer Vanilla-Instanz ' +
       'bleibt sie wirkungslos.',
-    state: 'fixing',
-    since: '2026-11-22'
+    state: 'fixed',
+    since: '2026-11-22',
+    fixedIn: '1.0.28'
   },
   {
     id: 'einrichtung-ohne-titelleiste',
@@ -5880,9 +5883,10 @@ export const KNOWN_ISSUES: KnownIssue[] = [
       'Fenster war 131 Pixel zu breit und 141 Pixel zu hoch, der Knopf zum Schließen lag außerhalb. ' +
       'Betroffen sind etwa 1366x768 ab 125 % und 1920x1080 ab 175 %. Abhilfe: das Fenster maximieren ' +
       '(Doppelklick auf die Titelleiste oder Windows-Taste + Pfeil nach oben), dann passt es.',
-    state: 'fixing',
+    state: 'fixed',
     since: '2026-11-22',
-    platforms: ['Windows']
+    platforms: ['Windows'],
+    fixedIn: '1.0.28'
   },
   {
     id: 'neue-instanz-leere-suche-weiter',
@@ -5892,8 +5896,9 @@ export const KNOWN_ISSUES: KnownIssue[] = [
       'blieb trotzdem anklickbar und nahm die vorher gewählte, nun unsichtbare Version mit in den nächsten ' +
       'Schritt. Wer nicht aufpasste, legte so eine andere Version an als gedacht. Die gewählte Version ' +
       'steht im nächsten Schritt oben, dort lässt sie sich prüfen.',
-    state: 'fixing',
-    since: '2026-11-20'
+    state: 'fixed',
+    since: '2026-11-20',
+    fixedIn: '1.0.28'
   },
   {
     id: 'neue-instanz-schliesst-ohne-rueckfrage',
@@ -5902,8 +5907,9 @@ export const KNOWN_ISSUES: KnownIssue[] = [
       'Der Assistent für eine neue Instanz schloss sich in jedem Schritt sofort bei Esc, beim Kreuz oder ' +
       'bei einem Klick neben das Fenster. Version, Mod-Loader, Name, Symbol und Arbeitsspeicher waren dann ' +
       'weg, ohne dass gefragt wurde, ob man wirklich abbrechen will.',
-    state: 'fixing',
-    since: '2026-11-20'
+    state: 'fixed',
+    since: '2026-11-20',
+    fixedIn: '1.0.28'
   },
   {
     id: 'kontextmenue-tastatur-falscher-eintrag',
@@ -5913,8 +5919,9 @@ export const KNOWN_ISSUES: KnownIssue[] = [
       'offenem Menü die Tabulatortaste und dann Enter, führte der Launcher nicht den Knopf aus, auf dem der ' +
       'Fokus stand, sondern den markierten Menüeintrag. Der erste Eintrag ist „Spielen“, so konnte statt ' +
       'etwa „Als Favorit markieren“ das Spiel starten. Mit der Maus bedient tritt das nicht auf.',
-    state: 'fixing',
-    since: '2026-11-20'
+    state: 'fixed',
+    since: '2026-11-20',
+    fixedIn: '1.0.28'
   },
   {
     id: 'modpack-import-englische-meldung',
@@ -5925,8 +5932,9 @@ export const KNOWN_ISSUES: KnownIssue[] = [
       'einer Datei ohne Modpack-Inhalt hieß es nur, „modrinth.index.json“ fehle, ohne zu sagen, was ' +
       'stattdessen zu tun ist. Gemeint ist in beiden Fällen: die Datei ist kein Modpack oder unvollständig. ' +
       'Abhilfe: das Modpack erneut herunterladen, als .mrpack von Modrinth oder als ZIP von CurseForge.',
-    state: 'fixing',
-    since: '2026-11-20'
+    state: 'fixed',
+    since: '2026-11-20',
+    fixedIn: '1.0.28'
   },
   {
     id: 'einrichtung-java-nur-schalter',
@@ -5970,8 +5978,9 @@ export const KNOWN_ISSUES: KnownIssue[] = [
       'einer gelöschten Instanz einspielt, bekommt Welten und Mods zurück, aber Standard-Einstellungen ' +
       'und eine leere Serverliste. „Konfiguration“ meint nur den config-Ordner der Mods. Abhilfe: die ' +
       'beiden Dateien von Hand aus dem Instanzordner mitnehmen.',
-    state: 'fixing',
-    since: '2026-11-28'
+    state: 'fixed',
+    since: '2026-11-28',
+    fixedIn: '1.0.28'
   },
   {
     id: 'details-pakete-keine-version',
@@ -5985,8 +5994,9 @@ export const KNOWN_ISSUES: KnownIssue[] = [
       'Rechtsklick-Menü eines installierten Pakets unter „Version wählen…“. Der Knopf „Installieren“ auf ' +
       'der Karte in der Liste war nicht betroffen. Abhilfe: im Detailfenster den Filter „Nur kompatible“ ' +
       'ausschalten und die Version für deine Minecraft-Version wählen.',
-    state: 'fixing',
-    since: '2026-11-28'
+    state: 'fixed',
+    since: '2026-11-28',
+    fixedIn: '1.0.28'
   },
   {
     id: 'duplizieren-ohne-rueckmeldung',
@@ -5999,8 +6009,9 @@ export const KNOWN_ISSUES: KnownIssue[] = [
       'Klick nichts bewirkt, und die Kopie erschien erst am Ende in der Liste. Wer den Launcher vorher ' +
       'schloss, bekam keine Kopie. Abhilfe: nach dem Klick warten, bis die Meldung „Instanz dupliziert“ ' +
       'erscheint.',
-    state: 'fixing',
-    since: '2026-11-28'
+    state: 'fixed',
+    since: '2026-11-28',
+    fixedIn: '1.0.28'
   },
   {
     id: 'absturzhilfe-konflikt-nur-ausschalten',
@@ -6011,8 +6022,9 @@ export const KNOWN_ISSUES: KnownIssue[] = [
       'des ersten Mods. Gab es keine, schlug sie vor, ihn auszuschalten, auch wenn ein Update des anderen ' +
       'Mods das Problem gelöst hätte. Abhilfe: den anderen Mod aktualisieren. Ist seine Version ' +
       'festgehalten, vorher per Rechtsklick „Updates wieder zulassen“ wählen.',
-    state: 'fixing',
-    since: '2026-12-02'
+    state: 'fixed',
+    since: '2026-12-02',
+    fixedIn: '1.0.28'
   },
   {
     id: 'update-ohne-vertraeglichkeitspruefung',
@@ -6036,8 +6048,9 @@ export const KNOWN_ISSUES: KnownIssue[] = [
       'Einstellungen darin fehlten dann in der neuen Instanz. Lag im Ordner eine besondere Datei wie eine ' +
       'Named Pipe, blieb der Import hängen. Abhilfe: dem eigenen Benutzer vor dem Import die Leserechte ' +
       'am Ordner geben.',
-    state: 'fixing',
-    since: '2026-12-02'
+    state: 'fixed',
+    since: '2026-12-02',
+    fixedIn: '1.0.28'
   },
   {
     id: 'neoforge-start-modules-export-package',
@@ -6050,8 +6063,9 @@ export const KNOWN_ISSUES: KnownIssue[] = [
       'and _1._21._8 export package …“ oder „Module minecraft contains package …“. Nachgestellt mit NeoForge ' +
       'für 1.21.1 und 1.21.8 sowie Forge für 1.20.1. Forge bis 1.16.5 war nicht betroffen. Im Launcher ' +
       'selbst gibt es keine Abhilfe.',
-    state: 'fixing',
-    since: '2026-12-27'
+    state: 'fixed',
+    since: '2026-12-27',
+    fixedIn: '1.0.28'
   }
 ]
 
