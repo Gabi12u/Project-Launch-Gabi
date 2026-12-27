@@ -6038,6 +6038,20 @@ export const KNOWN_ISSUES: KnownIssue[] = [
       'am Ordner geben.',
     state: 'fixing',
     since: '2026-12-02'
+  },
+  {
+    id: 'neoforge-start-modules-export-package',
+    title: 'NeoForge- und Forge-Instanzen brachen beim Start mit „Modules minecraft and … export package“ ab',
+    detail:
+      'Der Launcher legte die Minecraft-Spieldatei unter ihrem eigenen Namen, etwa 1.21.8.jar, in den ' +
+      'Startbefehl. NeoForge und Forge ab Minecraft 1.17 überspringen diese Datei aber nur, wenn sie wie ' +
+      'die Loader-Version heißt. Dadurch wurde Minecraft zweimal geladen, und Java brach den Start ab, mit ' +
+      'und ohne Mods. Im Spielprotokoll stand dann „java.lang.module.ResolutionException: Modules minecraft ' +
+      'and _1._21._8 export package …“ oder „Module minecraft contains package …“. Nachgestellt mit NeoForge ' +
+      'für 1.21.1 und 1.21.8 sowie Forge für 1.20.1. Forge bis 1.16.5 war nicht betroffen. Im Launcher ' +
+      'selbst gibt es keine Abhilfe.',
+    state: 'fixing',
+    since: '2026-12-27'
   }
 ]
 

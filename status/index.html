@@ -5081,6 +5081,13 @@ footer .grow { flex: 1; }
       "detail": "Konnte der Launcher beim Übernehmen einer Instanz aus Prism, MultiMC oder einem .minecraft-Ordner einen Unterordner nicht lesen, etwa weil er unter Linux oder macOS einem anderen Benutzer gehört, übersprang er ihn ohne Hinweis und meldete den Import als abgeschlossen. Die Welten oder Einstellungen darin fehlten dann in der neuen Instanz. Lag im Ordner eine besondere Datei wie eine Named Pipe, blieb der Import hängen. Abhilfe: dem eigenen Benutzer vor dem Import die Leserechte am Ordner geben.",
       "state": "fixing",
       "since": "2026-12-02"
+    },
+    {
+      "id": "neoforge-start-modules-export-package",
+      "title": "NeoForge- und Forge-Instanzen brachen beim Start mit „Modules minecraft and … export package“ ab",
+      "detail": "Der Launcher legte die Minecraft-Spieldatei unter ihrem eigenen Namen, etwa 1.21.8.jar, in den Startbefehl. NeoForge und Forge ab Minecraft 1.17 überspringen diese Datei aber nur, wenn sie wie die Loader-Version heißt. Dadurch wurde Minecraft zweimal geladen, und Java brach den Start ab, mit und ohne Mods. Im Spielprotokoll stand dann „java.lang.module.ResolutionException: Modules minecraft and _1._21._8 export package …“ oder „Module minecraft contains package …“. Nachgestellt mit NeoForge für 1.21.1 und 1.21.8 sowie Forge für 1.20.1. Forge bis 1.16.5 war nicht betroffen. Im Launcher selbst gibt es keine Abhilfe.",
+      "state": "fixing",
+      "since": "2026-12-27"
     }
   ];
   var ISSUE_LABEL = {
@@ -9158,6 +9165,13 @@ footer .grow { flex: 1; }
       "detail": "When the launcher could not read a subfolder while taking over an instance from Prism, MultiMC or a .minecraft folder, for instance because it belongs to another user on Linux or macOS, it skipped it without a word and reported the import as finished. The worlds or settings inside were then missing from the new instance. A special file such as a named pipe in the folder made the import hang. Workaround: give your own user read permission on the folder before importing.",
       "state": "fixing",
       "since": "2026-12-02"
+    },
+    {
+      "id": "neoforge-start-modules-export-package",
+      "title": "NeoForge and Forge instances stopped at launch with \"Modules minecraft and … export package\"",
+      "detail": "The launcher put the Minecraft game file into the launch command under its own name, such as 1.21.8.jar. NeoForge and Forge from Minecraft 1.17 only skip that file when it is named after the loader version. Minecraft was therefore loaded twice, and Java stopped the launch, with or without mods. The game log then said \"java.lang.module.ResolutionException: Modules minecraft and _1._21._8 export package …\" or \"Module minecraft contains package …\". Reproduced with NeoForge for 1.21.1 and 1.21.8 and with Forge for 1.20.1. Forge up to 1.16.5 was not affected. There is no workaround inside the launcher.",
+      "state": "fixing",
+      "since": "2026-12-27"
     }
   ];
   var ISSUE_LABEL_EN = {

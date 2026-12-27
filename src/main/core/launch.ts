@@ -109,6 +109,30 @@ function flattenArguments(
   return out
 }
 
+const IGNORE_LIST = '-DignoreList='
+
+/**
+ * Keeps the game jar out of the module layer Forge and NeoForge build.
+ *
+ * Forge from 1.17 and every NeoForge start through a bootstrap that turns each
+ * classpath jar into a module, except those whose file name starts with an
+ * entry of `-DignoreList`. Their version files list the game jar there as
+ * `${version_name}.jar`, which only matches a jar named after the loader
+ * version. This launcher keeps it at versions/<mc>/<mc>.jar, so it slipped
+ * through, Minecraft was loaded twice,
+ * and Java refused to start with "Modules minecraft and _1._21._8 export
+ * package ...", with or without mods. Its real file name joins the list.
+ */
+export function ignoreGameJar(jvmArgs: string[], gameJar: string): string[] {
+  const name = basename(gameJar)
+  return jvmArgs.map((arg) => {
+    if (!arg.startsWith(IGNORE_LIST)) return arg
+    const entries = arg.slice(IGNORE_LIST.length).split(',')
+    if (entries.some((entry) => entry !== '' && name.startsWith(entry))) return arg
+    return `${arg},${name}`
+  })
+}
+
 /** `javaw.exe` next to a `java.exe`, so Windows opens no console window. */
 function windowlessJava(javaPath: string): string {
   if (process.platform !== 'win32') return javaPath
@@ -788,7 +812,7 @@ export async function launchInstance(options: LaunchOptions): Promise<void> {
     const jvmArgs: string[] = []
 
     if (versionJson.arguments?.jvm) {
-      jvmArgs.push(...flattenArguments(versionJson.arguments.jvm, placeholders, features))
+      jvmArgs.push(...ignoreGameJar(flattenArguments(versionJson.arguments.jvm, placeholders, features), clientJar))
     } else {
       // Pre-1.13 versions carry no JVM argument list at all.
       jvmArgs.push(`-Djava.library.path=${nativesDir}`, '-cp', finalClasspath.join(SEPARATOR))

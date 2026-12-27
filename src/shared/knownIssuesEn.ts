@@ -3823,6 +3823,17 @@ export const KNOWN_ISSUES_EN: Record<string, { title: string; detail: string }> 
       '0.9.1, and the game no longer started afterwards. Workaround: update the other mod as well, or set ' +
       'the updated mod back with "Choose version…" in its right-click menu.'
   },
+  'neoforge-start-modules-export-package': {
+    title: 'NeoForge and Forge instances stopped at launch with "Modules minecraft and … export package"',
+    detail:
+      'The launcher put the Minecraft game file into the launch command under its own name, such as ' +
+      '1.21.8.jar. NeoForge and Forge from Minecraft 1.17 only skip that file when it is named after the ' +
+      'loader version. Minecraft was therefore loaded twice, and Java stopped the launch, with or without ' +
+      'mods. The game log then said "java.lang.module.ResolutionException: Modules minecraft and _1._21._8 ' +
+      'export package …" or "Module minecraft contains package …". Reproduced with NeoForge for 1.21.1 and ' +
+      '1.21.8 and with Forge for 1.20.1. Forge up to 1.16.5 was not affected. There is no workaround inside ' +
+      'the launcher.'
+  },
   'ordner-import-unlesbare-ordner': {
     title: "The folder import silently left out unreadable subfolders such as saves",
     detail:
