@@ -1,7 +1,7 @@
 import { BrowserWindow, app, dialog, ipcMain, nativeImage, shell } from 'electron'
 import { existsSync, statSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
-import { basename, resolve, sep } from 'node:path'
+import { basename, extname, isAbsolute, resolve, sep } from 'node:path'
 import { totalmem } from 'node:os'
 import { IPC, EVENTS} from '@shared/ipc'
 import type {
@@ -123,6 +123,54 @@ import { betaStatus, downloadBetaForMac, joinBeta, leaveBeta } from './core/beta
 import { isGameLogWebContents, showLauncherWindow } from './gameLogWindow'
 
 const logger = log('ipc')
+
+/** The content tabs files can be dragged into. */
+const DROPPABLE_TYPES: readonly ContentType[] = ['mod', 'resourcepack', 'shaderpack', 'datapack']
+
+/** More than this in one drop is a slip of the hand, not a mod list. */
+const MAX_DROPPED_FILES = 500
+
+/** The file kind the "Datei hinzufügen" dialog offers for a content type. */
+function droppedExtension(type: ContentType): string {
+  return type === 'mod' ? '.jar' : '.zip'
+}
+
+/**
+ * Copies files into an instance and reports the ones that did not make it.
+ *
+ * Each file stands on its own. One corrupted jar used to throw straight out
+ * of the loop and lose the return value entirely, so files already imported
+ * before it, side effects and all, vanished from what the caller saw with
+ * nothing pointing at what actually happened. `refused` are files turned away
+ * before the copy, named in the same warning.
+ */
+async function importContentFiles(
+  instanceId: string,
+  type: ContentType,
+  files: string[],
+  refused: string[] = []
+): Promise<ContentItem[]> {
+  const items: ContentItem[] = []
+  const failed = refused.map((file) => basename(file))
+  for (const file of files) {
+    try {
+      // A folder named like a pack, dragged in by hand, is no file to copy.
+      if (!statSync(file).isFile()) throw new Error('Keine Datei')
+      items.push(await importContentFile(instanceId, file, type))
+    } catch (err) {
+      logger.error(`Import von ${file} fehlgeschlagen:`, err)
+      failed.push(basename(file))
+    }
+  }
+  if (failed.length > 0) {
+    notify(
+      'warning',
+      items.length > 0 ? tr('Nicht alle Dateien importiert', 'Not all files imported') : tr('Import fehlgeschlagen', 'Import failed'),
+      failed.join(', ')
+    )
+  }
+  return items
+}
 
 /**
  * Channels the separate live-log window is allowed to invoke.
@@ -841,29 +889,28 @@ export function registerIpc(): void {
       properties: ['openFile', 'multiSelections']
     })
     if (result.canceled) return []
+    return importContentFiles(instanceId, type, result.filePaths)
+  })
 
-    // Each file stands on its own. One corrupted jar used to throw straight
-    // out of the loop and lose the return value entirely, so files already
-    // imported before it, side effects and all, vanished from what the
-    // caller saw with nothing pointing at what actually happened.
-    const items: ContentItem[] = []
-    const failed: string[] = []
-    for (const file of result.filePaths) {
-      try {
-        items.push(await importContentFile(instanceId, file, type))
-      } catch (err) {
-        logger.error(`Import von ${file} fehlgeschlagen:`, err)
-        failed.push(basename(file))
-      }
+  // Files dragged in from the file manager. The paths come from the renderer
+  // rather than from a dialog of our own, so they are checked here before
+  // anything is copied: a known content type, absolute paths, and only the
+  // file kind the dialog above would have offered for that type.
+  handle(IPC.contentImportPaths, async (instanceId: string, type: unknown, filePaths: unknown) => {
+    requireStopped(instanceId, tr('Dateien hinzufügen', 'Adding files'))
+    if (typeof type !== 'string' || !DROPPABLE_TYPES.includes(type as ContentType)) {
+      throw new Error(tr('Diese Art von Inhalt lässt sich nicht hineinziehen.', 'This kind of content cannot be dragged in.'))
     }
-    if (failed.length > 0) {
-      notify(
-        'warning',
-        items.length > 0 ? tr('Nicht alle Dateien importiert', 'Not all files imported') : tr('Import fehlgeschlagen', 'Import failed'),
-        failed.join(', ')
-      )
+    if (
+      !Array.isArray(filePaths) ||
+      filePaths.length > MAX_DROPPED_FILES ||
+      !filePaths.every((file): file is string => typeof file === 'string' && isAbsolute(file))
+    ) {
+      throw new Error(tr('Die abgelegten Dateien ließen sich nicht lesen.', 'The dropped files could not be read.'))
     }
-    return items
+    const wanted = droppedExtension(type as ContentType)
+    const fitting = filePaths.filter((file) => extname(file).toLowerCase() === wanted)
+    return importContentFiles(instanceId, type as ContentType, fitting, filePaths.filter((file) => !fitting.includes(file)))
   })
 
   handle(IPC.contentCompatibility, (instanceId: string) => checkCompatibility(instanceId))

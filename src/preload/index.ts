@@ -1,4 +1,4 @@
-import { contextBridge, ipcRenderer } from 'electron'
+import { contextBridge, ipcRenderer, webUtils } from 'electron'
 import { EVENTS, IPC } from '@shared/ipc'
 
 /**
@@ -144,6 +144,14 @@ const api = {
     update: call(IPC.contentUpdate),
     updateAll: call(IPC.contentUpdateAll),
     importFile: call(IPC.contentImportFile),
+    // Only the preload can turn a dropped File into its path; since Electron
+    // 32 the renderer no longer sees `File.path`.
+    importDropped: (instanceId: string, type: string, files: File[]) =>
+      call(IPC.contentImportPaths)(
+        instanceId,
+        type,
+        files.map((file) => webUtils.getPathForFile(file)).filter((path) => path !== '')
+      ),
     compatibility: call(IPC.contentCompatibility),
     applyFix: call(IPC.contentApplyFix),
     setDatapackWorlds: call(IPC.contentSetDatapackWorlds)

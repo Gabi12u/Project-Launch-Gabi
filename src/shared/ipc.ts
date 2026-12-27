@@ -108,6 +108,7 @@ export const IPC = {
   contentUpdate: 'content:update',
   contentUpdateAll: 'content:update-all',
   contentImportFile: 'content:import-file',
+  contentImportPaths: 'content:import-paths',
   contentCompatibility: 'content:compatibility',
   contentApplyFix: 'content:apply-fix',
   /** Adds/removes a datapack's copies in the given worlds' own datapacks folders. */

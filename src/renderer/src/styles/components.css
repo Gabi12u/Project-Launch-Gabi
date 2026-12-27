@@ -725,6 +725,40 @@ button.badge {
 .feedback-shot-remove:hover { background: var(--danger); }
 .feedback-drop { outline: 2px dashed var(--accent); outline-offset: 6px; border-radius: var(--r-sm); }
 
+/* Files dragged onto an instance's content tab. Pointer events stay off so
+   the drag keeps reporting to the zone underneath, not to the overlay. */
+.content-drop-zone { position: relative; min-height: 220px; }
+.drop-overlay {
+  position: absolute;
+  inset: -8px;
+  z-index: 5;
+  pointer-events: none;
+  display: flex;
+  justify-content: center;
+  border: 2px dashed var(--accent);
+  border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--bg) 84%, transparent);
+  backdrop-filter: blur(3px);
+}
+/* Sticky, so the hint stays in view on a long mod list. */
+.drop-overlay-text {
+  position: sticky;
+  top: 30%;
+  align-self: flex-start;
+  margin-top: 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  max-width: 360px;
+  padding: 0 16px;
+  text-align: center;
+  color: var(--text-2);
+  font-size: 13px;
+}
+.drop-overlay-text svg { color: var(--text-accent); }
+.drop-overlay-text strong { color: var(--text); font-size: 16px; }
+
 .textarea {
   height: auto;
   min-height: 84px;

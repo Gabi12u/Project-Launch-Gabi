@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type JSX, type MouseEvent} from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type JSX, type MouseEvent } from 'react'
 import { LogRow, createLineBatcher, logLineKey } from '../components/LogRow'
 import type {
   CompatibilityReport,
@@ -900,6 +900,10 @@ function ContentTab({
   const [confirmRemove, setConfirmRemove] = useState<ContentItem | null>(null)
   const [worldsFor, setWorldsFor] = useState<ContentItem | null>(null)
   const [sort, setSort] = useState<ContentSortKey>('name')
+  const [dropping, setDropping] = useState(false)
+  // dragenter and dragleave also fire for every child the pointer crosses,
+  // so the outline only goes away once the count is back at zero.
+  const dragDepth = useRef(0)
 
   const items = useMemo(() => {
     const term = search.trim().toLowerCase()
@@ -990,6 +994,61 @@ function ContentTab({
     }
   }
 
+  // A jar can only be a mod, so it lands there from any tab. A zip could be
+  // a resource pack, a shader or a data pack, so it goes to the pack tab that
+  // is open, and is turned away on the mods tab.
+  const dropFiles = async (files: File[]): Promise<void> => {
+    const groups = new Map<ContentType, File[]>()
+    const wrong: string[] = []
+    for (const file of files) {
+      const name = file.name.toLowerCase()
+      const target: ContentType | null = name.endsWith('.jar') ? 'mod' : name.endsWith('.zip') && type !== 'mod' ? type : null
+      if (!target) {
+        wrong.push(file.name)
+        continue
+      }
+      groups.set(target, [...(groups.get(target) ?? []), file])
+    }
+
+    if (wrong.length > 0) {
+      toast(
+        'warning',
+        tr(
+          `${wrong.length} ${pluralise(wrong.length, 'Datei', 'Dateien')} nicht hinzugefügt`,
+          `${wrong.length} ${pluralise(wrong.length, 'file', 'files')} not added`
+        ),
+        (type === 'mod'
+          ? tr(
+              'Mods sind .jar-Dateien. Resourcepacks, Shader und Data Packs (.zip) ziehst du in ihren eigenen Reiter.',
+              'Mods are .jar files. Drag resource packs, shaders and data packs (.zip) into their own tab.'
+            )
+          : tr('Hier passen .zip-Dateien hinein, Mods (.jar) landen von selbst bei den Mods.', 'This tab takes .zip files, mods (.jar) go to the mods tab by themselves.')) +
+          ' ' +
+          wrong.join(', ')
+      )
+    }
+
+    let added = 0
+    for (const [target, group] of groups) {
+      try {
+        added += (await window.gabi.content.importDropped(instance.id, target, group)).length
+      } catch (err) {
+        toastError(err, tr('Import fehlgeschlagen', 'Import failed'))
+      }
+    }
+    if (added === 0) return
+    toast(
+      'success',
+      tr(`${added} ${pluralise(added, 'Datei', 'Dateien')} hinzugefügt`, `${added} ${pluralise(added, 'file', 'files')} added`)
+    )
+    // Jars dropped on a pack tab: show them where they went.
+    const targets = [...groups.keys()]
+    if (targets.length === 1 && targets[0] !== type) setType(targets[0])
+    await onChanged()
+  }
+
+  const carriesFiles = (event: DragEvent): boolean => event.dataTransfer.types.includes('Files')
+
   // Also shared by the row button and the context menu entry. Removing a file
   // deletes it from disk for good, so both paths only ask `setConfirmRemove`
   // to show the dialog below instead of removing right away.
@@ -1005,8 +1064,53 @@ function ContentTab({
     }
   }
 
+  const tabLabel = CONTENT_TABS.find((entry) => entry.id === type)?.label ?? ''
+
   return (
-    <div className="col gap-16">
+    <div
+      className={`col gap-16 content-drop-zone ${dropping ? 'dropping' : ''}`}
+      onDragEnter={(event) => {
+        if (!carriesFiles(event)) return
+        event.preventDefault()
+        dragDepth.current += 1
+        setDropping(true)
+      }}
+      onDragOver={(event) => {
+        if (!carriesFiles(event)) return
+        event.preventDefault()
+        event.dataTransfer.dropEffect = blockedReason ? 'none' : 'copy'
+      }}
+      onDragLeave={(event) => {
+        if (!carriesFiles(event)) return
+        dragDepth.current = Math.max(0, dragDepth.current - 1)
+        if (dragDepth.current === 0) setDropping(false)
+      }}
+      onDrop={(event) => {
+        if (!carriesFiles(event)) return
+        event.preventDefault()
+        dragDepth.current = 0
+        setDropping(false)
+        if (blockedReason) return
+        void dropFiles([...event.dataTransfer.files])
+      }}
+    >
+      {dropping && (
+        <div className="drop-overlay" aria-hidden="true">
+          <div className="drop-overlay-text">
+            <IconUpload size={26} />
+            <strong>
+              {blockedReason ? tr('Gerade nicht möglich', 'Not possible right now') : tr(`${tabLabel} hier ablegen`, `Drop ${tabLabel.toLowerCase()} here`)}
+            </strong>
+            <span>
+              {blockedReason ??
+                (type === 'mod'
+                  ? tr('.jar-Dateien werden in diese Instanz kopiert.', '.jar files are copied into this instance.')
+                  : tr('.zip-Dateien landen hier, .jar-Dateien bei den Mods.', '.zip files land here, .jar files with the mods.'))}
+            </span>
+          </div>
+        </div>
+      )}
+
       <div className="row gap-12 wrap">
         <div className="segmented">
           {CONTENT_TABS.map((entry) => {
@@ -1063,7 +1167,7 @@ function ContentTab({
           className="btn sm"
           // Refused while the game runs, before the file dialog even opens.
           disabled={blockedReason !== null}
-          title={blockedReason ?? undefined}
+          title={blockedReason ?? tr('Du kannst Dateien auch einfach hierher ziehen.', 'You can also simply drag files here.')}
           onClick={async () => {
             try {
               const added = await window.gabi.content.importFile(instance.id, type)
@@ -1150,8 +1254,8 @@ function ContentTab({
           icon={<IconPackage size={26} />}
           title={tr('Nichts installiert', 'Nothing installed')}
           message={tr(
-            `Hier landen alle ${CONTENT_TABS.find((t) => t.id === type)?.label} dieser Instanz. Nutze den Reiter „Inhalte finden“, um welche zu installieren.`,
-            `Everything under ${CONTENT_TABS.find((t) => t.id === type)?.label} in this instance shows up here. Use the "Find content" tab to install some.`
+            `Hier landen alle ${tabLabel} dieser Instanz. Nutze den Reiter „Inhalte finden“, um welche zu installieren, oder zieh ${type === 'mod' ? '.jar' : '.zip'}-Dateien einfach hierher.`,
+            `Everything under ${tabLabel} in this instance shows up here. Use the "Find content" tab to install some, or simply drag ${type === 'mod' ? '.jar' : '.zip'} files here.`
           )}
         />
       ) : (

@@ -341,6 +341,8 @@ export interface GabiApi {
     update(instanceId: string, contentId: string): Promise<ContentItem | null>
     updateAll(instanceId: string): Promise<number>
     importFile(instanceId: string, type: ContentType): Promise<ContentItem[]>
+    /** Adds files dragged in from the file manager. */
+    importDropped(instanceId: string, type: ContentType, files: File[]): Promise<ContentItem[]>
     compatibility(instanceId: string): Promise<CompatibilityReport>
     applyFix(
       instanceId: string,
