@@ -1,0 +1,75 @@
+{
+  "freigabe": "2026-12-31T16:03:00+01:00",
+  "abhaengigkeiten": {
+    "fabric-api": {
+      "name": "Fabric API",
+      "link": "https://modrinth.com/mod/fabric-api"
+    }
+  },
+  "loader": {
+    "fabric": "Fabric",
+    "neoforge": "NeoForge",
+    "quilt": "Quilt",
+    "forge": "Forge"
+  },
+  "dateien": [
+    {
+      "version": "0.7.1",
+      "datum": "2026-12-31",
+      "minecraft": "26.3",
+      "loader": "fabric",
+      "loaderAb": "0.19.3",
+      "javaAb": 25,
+      "braucht": [
+        "fabric-api"
+      ],
+      "datei": "dateien/bbhf-mobile-mc26.3-0.7.1.jar",
+      "groesse": 8995919,
+      "sha512": "0352a6c810dfeb18500368119a3bd9b8b3a8b44cdd88f081ca64896b66bfa2f70d0bedd5341bb208ffaecdcffdcdf00a9eade9bb73f7c3af08747cb7fd18c067"
+    },
+    {
+      "version": "0.7.1",
+      "datum": "2026-12-31",
+      "minecraft": "26.2",
+      "loader": "fabric",
+      "loaderAb": "0.19.3",
+      "javaAb": 25,
+      "braucht": [
+        "fabric-api"
+      ],
+      "datei": "dateien/bbhf-mobile-mc26.2-0.7.1.jar",
+      "groesse": 8995140,
+      "sha512": "fcc3bb2437d4676f449d5a81d3d4d8a0cf62997eb98cf2e53798ce10dec9d3b7160e707c3716827370f76e5619e7e7b14e3daccfb8af2d3df88955f8178cd371"
+    },
+    {
+      "version": "0.7.1",
+      "datum": "2026-12-31",
+      "minecraft": "26.1.2",
+      "loader": "fabric",
+      "loaderAb": "0.18.4",
+      "javaAb": 25,
+      "braucht": [
+        "fabric-api"
+      ],
+      "datei": "dateien/bbhf-mobile-mc26.1.2-0.7.1.jar",
+      "groesse": 8991034,
+      "sha512": "d0707b945b9540ee157bf8875be656eae6f7a672a10693aa769deb6b8eaae754a06a070f04f292c40020e8c1cda35bccc5fb946544d0f712c03cd1f4fe6696aa"
+    },
+    {
+      "version": "0.7.1",
+      "datum": "2026-12-31",
+      "minecraft": "1.21.11",
+      "loader": "fabric",
+      "loaderAb": "0.17.3",
+      "javaAb": 21,
+      "braucht": [
+        "fabric-api"
+      ],
+      "datei": "dateien/bbhf-mobile-mc1.21.11-0.7.1.jar",
+      "groesse": 9020203,
+      "sha512": "d04fe67423522819a4b429bae09f317f4b43e32a09bbf446bb854b9ce3793a88d1b608ade94037b149d025de08b04e57188df82f62662af2ce72d979a37eb6d0"
+    }
+  ],
+  "neuigkeiten": [],
+  "galerie": []
+}

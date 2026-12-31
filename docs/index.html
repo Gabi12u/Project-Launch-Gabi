@@ -207,7 +207,10 @@
 
   /* Phones get a menu button instead of the row of links, which simply
      disappeared below 720px and left Status and Discord unreachable from
-     the top of the page. */
+     the top of the page. Up to 1040px the row does not fit next to the
+     language switch and the button either: between 721 and about 920px the
+     button already stuck out past the right edge, and the BBHF Mobile link
+     widened that to about 1000px. */
   .nav-menu {
     display: none;
     appearance: none;
@@ -221,7 +224,7 @@
     cursor: pointer;
   }
 
-  @media (max-width: 720px) {
+  @media (max-width: 1040px) {
     .nav-links { display: none; }
     .lang-switch { margin-left: auto; }
     /* The hero carries the big download button already, and a phone gets
@@ -492,6 +495,11 @@
     text-transform: uppercase;
     color: #fff;
     background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+  }
+  .hero-new .tag { white-space: nowrap; }
+  /* On a phone the pointer keeps to one line: tag and name only. */
+  @media (max-width: 560px) {
+    .hero-new-more { display: none; }
   }
   .hero-new svg { opacity: .7; transition: transform .25s var(--ease); }
   .hero-new:hover svg { transform: translateX(3px); }
@@ -923,6 +931,7 @@
     <a href="#funktionen" data-i18n="nav.functions">Funktionen</a>
     <a href="#download" data-i18n="nav.download">Download</a>
     <a href="#hilfe" data-i18n="nav.help">Hilfe</a>
+    <a href="mobile/">BBHF Mobile</a>
     <a href="https://cloud.launchgabi.com/">Cloud</a>
     <a href="https://status.launchgabi.com/">Status</a>
     <a href="https://discord.gg/busbahnhof" target="_blank" rel="noopener noreferrer">Discord</a>
@@ -958,9 +967,9 @@
       </a>
     </div>
 
-    <a class="hero-new" href="#cloud">
-      <span class="tag" data-i18n="cloud.heroTag">Neu</span>
-      <span data-i18n="cloud.heroLink">Cloud-Backups für deine Instanzen</span>
+    <a class="hero-new" href="mobile/">
+      <span class="tag" data-i18n="hero.newTag">Neue Mod</span>
+      <span data-i18n="hero.newLink">BBHF Mobile<span class="hero-new-more">, das Handy fürs BBHF-Netzwerk</span></span>
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
     </a>
   </section>
@@ -1257,7 +1266,9 @@ var I18N = {
       title: 'Minecraft,<br>endlich aufgeräumt.',
       tagline: 'Beliebig viele getrennte Instanzen. Mod Loader, Java und Abhängigkeiten regelt Launch Gabi im Hintergrund. Du drückst Play.',
       ctaLabel: 'Zu den Downloads',
-      ctaLoading: 'Version wird geladen …'
+      ctaLoading: 'Version wird geladen …',
+      newTag: 'Neue Mod',
+      newLink: 'BBHF Mobile<span class="hero-new-more">, das Handy fürs BBHF-Netzwerk</span>'
     },
     features: {
       eyebrow: 'Funktionen',
@@ -1274,8 +1285,6 @@ var I18N = {
       f9: { title: 'Live-Log und Aufnahmen', body: 'Ein eigenes Fenster zeigt, was Minecraft gerade schreibt. Mit F9 nimmst du ein Video vom Spiel auf, samt Ton und ohne Zusatzprogramm.' }
     },
     cloud: {
-      heroTag: 'Neu',
-      heroLink: 'Cloud-Backups für deine Instanzen',
       eyebrow: 'Neu in Version 1.0.22',
       title: 'Cloud-Backups',
       lede: 'Spiel auf einem PC, mach auf einem anderen weiter. Leg das Backup einer Instanz in die Cloud, melde dich woanders mit demselben Microsoft-Konto an, und der Launcher holt es dir samt Mods zurück.',
@@ -1367,7 +1376,9 @@ var I18N = {
       title: 'Minecraft,<br>finally organized.',
       tagline: 'As many separate instances as you want. Launch Gabi handles mod loaders, Java, and dependencies in the background. You just hit play.',
       ctaLabel: 'Go to downloads',
-      ctaLoading: 'Loading version…'
+      ctaLoading: 'Loading version…',
+      newTag: 'New mod',
+      newLink: 'BBHF Mobile<span class="hero-new-more">, the phone for the BBHF network</span>'
     },
     features: {
       eyebrow: 'Features',
@@ -1384,8 +1395,6 @@ var I18N = {
       f9: { title: 'Live log and recordings', body: 'A window of its own shows what Minecraft is writing right now. Press F9 to record a video of the game, sound included, without any extra program.' }
     },
     cloud: {
-      heroTag: 'New',
-      heroLink: 'Cloud backups for your instances',
       eyebrow: 'New in version 1.0.22',
       title: 'Cloud backups',
       lede: 'Play on one PC, carry on on another. Put the backup of an instance into the cloud, sign in somewhere else with the same Microsoft account, and the launcher brings it back to you, mods included.',

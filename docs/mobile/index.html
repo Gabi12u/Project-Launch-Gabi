@@ -1,0 +1,1735 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BBHF Mobile: das Handy fürs BBHF-Netzwerk | Launch Gabi</title>
+<meta name="description" content="BBHF Mobile bringt ein Handy in Minecraft: Discord, Chats, Anrufe, Kamera, Spiele und mehr. Gemacht für das BBHF-Netzwerk. Download für Fabric.">
+<meta name="theme-color" content="#0a0512">
+<link rel="canonical" href="https://launchgabi.com/mobile/">
+
+<!-- Link previews in Discord, WhatsApp and the rest. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Launch Gabi">
+<meta property="og:title" content="BBHF Mobile: das Handy fürs BBHF-Netzwerk">
+<meta property="og:description" content="Discord, Chats, Anrufe, Kamera und Spiele auf einem Handy in Minecraft. Gemacht für das BBHF-Netzwerk.">
+<meta property="og:url" content="https://launchgabi.com/mobile/">
+<meta property="og:image" content="https://launchgabi.com/mobile/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="icon" href="../assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="../assets/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="../assets/icon-512.png">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<link rel="preload" as="image" href="../assets/end-bg.jpg">
+
+<style>
+  /* Colours, glass, navigation, background and footer are the home page's
+     (docs/index.html), so both pages read as one site. */
+  :root {
+    --void:       #0a0512;
+    --ink:        #f4ecff;
+    --muted:      #bcaddb;
+    --muted-dim:  #8f80ab;
+
+    --accent:     #c74dff;
+    --accent-warm:#ff5cc8;
+    --accent-deep:#7c2ae8;
+
+    --glass:      rgba(255, 255, 255, 0.06);
+    --glass-hi:   rgba(255, 255, 255, 0.10);
+    --glass-line: rgba(255, 255, 255, 0.14);
+    --glass-lit:  rgba(255, 255, 255, 0.26);
+
+    --r:    18px;
+    --ease: cubic-bezier(0.4, 0, 0.2, 1);
+    --nav-h: 66px;
+  }
+
+  * { box-sizing: border-box; }
+  /* Component rules set display, which would otherwise beat the hidden attribute. */
+  [hidden] { display: none !important; }
+  html { scroll-behavior: smooth; scroll-padding-top: calc(var(--nav-h) + 16px); }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--void);
+    color: var(--ink);
+    font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* ---- background ---- */
+  .bg {
+    position: fixed;
+    inset: -2%;
+    z-index: 0;
+    background: var(--void) url("../assets/end-bg.jpg") center 40% / cover no-repeat;
+    opacity: 0;
+    transition: opacity 1.1s var(--ease);
+    animation: drift 52s ease-in-out infinite alternate;
+  }
+  .bg.ready { opacity: 1; }
+  .bg.failed {
+    opacity: 1;
+    animation: none;
+    background:
+      radial-gradient(80% 60% at 50% 12%, #6b2a86 0%, #2a1040 45%, transparent 78%),
+      radial-gradient(60% 50% at 20% 80%, #3b1550 0%, transparent 70%),
+      var(--void);
+  }
+  @keyframes drift {
+    from { transform: scale(1)     translate3d(0, 0, 0); }
+    to   { transform: scale(1.055) translate3d(0, -1%, 0); }
+  }
+  /* Darker than on the home page: this page is mostly text and lists. */
+  .bg::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(115% 80% at 50% 14%,
+        rgba(10, 5, 18, 0.35) 0%, rgba(10, 5, 18, 0.7) 54%, rgba(7, 3, 13, 0.92) 100%),
+      linear-gradient(180deg,
+        rgba(9, 4, 17, 0.62) 0%, rgba(9, 4, 17, 0.55) 30%, rgba(9, 4, 17, 0.8) 100%);
+  }
+
+  /* ---- glass ---- */
+  .glass {
+    background: var(--glass);
+    border: 1px solid var(--glass-line);
+    border-radius: var(--r);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: blur(18px) saturate(160%);
+    box-shadow: inset 0 1px 0 var(--glass-lit), 0 10px 34px rgba(0, 0, 0, 0.42);
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass, .nav.solid { background: rgba(23, 11, 38, 0.9); }
+  }
+
+  /* ---- navigation ---- */
+  .nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 50;
+    height: var(--nav-h);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 0 clamp(16px, 4vw, 30px);
+    border-bottom: 1px solid transparent;
+    transition: background .35s var(--ease), border-color .35s var(--ease),
+                backdrop-filter .35s var(--ease);
+  }
+  .nav.solid {
+    background: rgba(12, 5, 22, 0.72);
+    border-bottom-color: var(--glass-line);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    backdrop-filter: blur(20px) saturate(160%);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-height: 44px;
+    text-decoration: none;
+    color: var(--ink);
+  }
+  .brand strong { font-size: 1.02rem; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
+  .brand svg { display: block; }
+
+  .nav-links { display: flex; gap: 4px; margin-left: auto; }
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: .9rem;
+    font-weight: 550;
+    padding: 8px 14px;
+    border-radius: 999px;
+    transition: color .25s var(--ease), background .25s var(--ease);
+  }
+  .nav-links a:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
+  .nav-links a[aria-current="page"] { color: #fff; background: rgba(255, 255, 255, 0.08); }
+
+  .nav-cta {
+    text-decoration: none;
+    font: inherit;
+    font-size: .88rem;
+    font-weight: 650;
+    color: #fff;
+    padding: 12px 18px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.34), 0 6px 20px rgba(199,77,255,.3);
+    transition: transform .3s var(--ease), box-shadow .3s var(--ease);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .nav-cta:hover {
+    transform: translateY(-2px);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.44), 0 12px 30px rgba(199,77,255,.5);
+  }
+
+  .lang-switch {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--glass-line);
+  }
+  .lang-switch button {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: .8rem;
+    font-weight: 700;
+    letter-spacing: .03em;
+    padding: 7px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: color .25s var(--ease), background .25s var(--ease);
+  }
+  .lang-switch button:hover { color: #fff; }
+  .lang-switch button[aria-pressed="true"] {
+    color: #fff;
+    background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+  }
+
+  .nav-menu {
+    display: none;
+    appearance: none;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border-radius: 999px;
+    border: 1px solid var(--glass-line);
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
+    cursor: pointer;
+  }
+
+  /* Up to here the row of links does not fit next to the buttons, the same
+     breakpoint as on the home page. */
+  @media (max-width: 1040px) {
+    .nav-links { display: none; }
+    .lang-switch { margin-left: auto; }
+    .nav-cta { display: none; }
+    .nav-menu { display: grid; }
+    .nav.open .nav-links {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      position: absolute;
+      top: calc(var(--nav-h) - 4px);
+      left: 12px;
+      right: 12px;
+      padding: 10px;
+      background: rgba(16, 7, 28, 0.96);
+      border: 1px solid var(--glass-line);
+      border-radius: 16px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+    }
+    .nav.open .nav-links a { padding: 13px 14px; font-size: 1rem; }
+  }
+
+  /* ---- layout ---- */
+  main { position: relative; z-index: 1; }
+  .inner { max-width: 1120px; margin: 0 auto; padding-left: 20px; padding-right: 20px; }
+  .page { padding-top: calc(var(--nav-h) + 28px); padding-bottom: 24px; }
+
+  /* ---- project head ---- */
+  .project {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 28px;
+    padding: clamp(22px, 4vw, 34px);
+    margin-bottom: 20px;
+  }
+  .project-main { display: flex; align-items: center; gap: 22px; min-width: 0; }
+  /* The PNG brings its own rounded corners, so no border-radius that would clip them. */
+  .project-icon {
+    flex: none;
+    width: 96px;
+    height: 96px;
+    filter: drop-shadow(0 10px 28px rgba(168, 85, 247, 0.35));
+  }
+  .made-for {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 5px 13px 5px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid var(--glass-line);
+    font-size: .8rem;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: #4ade80;
+    box-shadow: 0 0 0 3px rgba(74, 222, 128, .2);
+  }
+  .project h1 {
+    font-size: clamp(2.2rem, 6vw, 3.2rem);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+    margin: 0 0 8px;
+    padding-bottom: .1em;
+    background: linear-gradient(180deg, #ffffff 28%, #ecccff 72%, var(--accent-warm) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 4px 30px rgba(199, 77, 255, 0.42));
+  }
+  .summary { color: var(--muted); margin: 0 0 16px; max-width: 54ch; font-size: 1.03rem; }
+  .tags { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; }
+  .tags li, .chip-static {
+    font-size: .8rem;
+    font-weight: 650;
+    color: #e6c6ff;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(199, 77, 255, 0.14);
+    border: 1px solid rgba(199, 77, 255, 0.28);
+    white-space: nowrap;
+  }
+  .project-actions { flex: none; width: min(290px, 100%); }
+
+  /* ---- the primary button, as on the home page ---- */
+  .primary {
+    position: relative;
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    text-align: center;
+    text-decoration: none;
+    padding: 18px 26px;
+    border-radius: var(--r);
+    color: #fff;
+    font: inherit;
+    cursor: pointer;
+    background: linear-gradient(135deg,
+      rgba(199, 77, 255, 0.94) 0%, rgba(124, 42, 232, 0.94) 55%, rgba(255, 92, 200, 0.88) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.26);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.44),
+      inset 0 -14px 26px rgba(80, 12, 130, 0.32),
+      0 12px 34px rgba(0, 0, 0, 0.44),
+      0 0 34px rgba(199, 77, 255, 0.32);
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: -0.012em;
+    transition: transform .38s var(--ease), box-shadow .38s var(--ease);
+  }
+  .primary > span { position: relative; z-index: 2; display: block; }
+  .primary small { display: block; font-weight: 500; font-size: .8rem; opacity: .9; margin-top: 4px; letter-spacing: 0; }
+  .primary::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(105deg, transparent 32%, rgba(255,255,255,.3) 48%, transparent 64%);
+    transform: translateX(-130%);
+    transition: transform .9s var(--ease);
+  }
+  .primary:hover {
+    transform: translateY(-3px) scale(1.012);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.52),
+      inset 0 -14px 26px rgba(80,12,130,.3),
+      0 20px 46px rgba(0,0,0,.5),
+      0 0 58px rgba(199,77,255,.5);
+  }
+  .primary:hover::after { transform: translateX(130%); }
+
+  /* Smaller pill button, as the cloud button on the home page. */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    text-decoration: none;
+    font: inherit;
+    font-size: .9rem;
+    font-weight: 700;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.34), 0 6px 20px rgba(199,77,255,.3);
+    transition: transform .3s var(--ease), box-shadow .3s var(--ease);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .pill:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 rgba(255,255,255,.44), 0 12px 30px rgba(199,77,255,.5); }
+  .pill.quiet { background: rgba(255,255,255,.07); border-color: var(--glass-line); box-shadow: none; color: var(--ink); }
+  .pill.quiet:hover { background: rgba(255,255,255,.12); }
+
+  /* ---- content and sidebar ---- */
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 20px;
+    align-items: start;
+  }
+
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 5px;
+    margin-bottom: 16px;
+    border-radius: 999px;
+    width: fit-content;
+    max-width: 100%;
+  }
+  .tabs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 999px;
+    text-decoration: none;
+    color: var(--muted);
+    font-size: .92rem;
+    font-weight: 650;
+    transition: color .25s var(--ease), background .25s var(--ease);
+  }
+  .tabs a:hover { color: #fff; background: rgba(255, 255, 255, 0.07); }
+  .tabs a[aria-current="page"] {
+    color: #fff;
+    background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+  }
+
+  .panel { padding: clamp(20px, 3.6vw, 34px); }
+  .panel h2 {
+    font-size: clamp(1.35rem, 3vw, 1.7rem);
+    font-weight: 750;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+    margin: 0 0 14px;
+  }
+  .panel h2:not(:first-child) { margin-top: 38px; }
+  .panel p { color: var(--muted); margin: 0 0 14px; }
+  .panel p strong { color: var(--ink); }
+  .panel a:not(.pill) { color: #e3b3ff; text-underline-offset: 2px; }
+  .panel a:not(.pill):hover { color: #fff; }
+
+  kbd {
+    display: inline-block;
+    min-width: 1.7em;
+    padding: 1px 7px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-bottom-width: 3px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    font: 700 .85em/1.4 ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+    text-align: center;
+  }
+  code {
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(199, 77, 255, 0.3);
+    border-radius: 6px;
+    color: #7df0d4;
+    padding: 2px 7px;
+    font-size: .86em;
+    font-family: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+    overflow-wrap: anywhere;
+  }
+
+  .made-note {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    padding: 16px 18px;
+    margin: 0 0 26px;
+    border-radius: 14px;
+    background: rgba(199, 77, 255, 0.10);
+    border: 1px solid rgba(199, 77, 255, 0.34);
+  }
+  .made-note svg { flex: none; color: #e6c6ff; margin-top: 3px; }
+  .made-note p { margin: 0; }
+
+  .features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 12px;
+  }
+  .feature {
+    padding: 18px 18px 16px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+  }
+  .feature h3 { margin: 0 0 6px; font-size: 1rem; font-weight: 680; letter-spacing: -0.015em; }
+  .feature p { margin: 0; font-size: .92rem; line-height: 1.6; }
+
+  .steps { list-style: none; counter-reset: step; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .steps li {
+    counter-increment: step;
+    position: relative;
+    padding: 16px 18px 16px 64px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+  }
+  .steps li::before {
+    content: counter(step);
+    position: absolute;
+    left: 16px;
+    top: 15px;
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    font-weight: 800;
+    color: #fff;
+    background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+  }
+  .steps h3 { margin: 0 0 4px; font-size: 1rem; font-weight: 700; }
+  .steps p { margin: 0; font-size: .93rem; }
+
+  .facts { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+  .facts li {
+    position: relative;
+    padding-left: 24px;
+    color: var(--muted);
+    font-size: .94rem;
+  }
+  .facts li::before {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: .62em;
+    width: 7px;
+    height: 7px;
+    border-radius: 2px;
+    background: var(--accent);
+  }
+
+  /* ---- versions ---- */
+  .filters { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 18px; }
+  .filters label { display: grid; gap: 6px; font-size: .82rem; font-weight: 650; color: var(--muted); }
+  select {
+    appearance: none;
+    min-width: 190px;
+    min-height: 44px;
+    padding: 0 40px 0 14px;
+    border-radius: 12px;
+    border: 1px solid var(--glass-line);
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23bcaddb' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 12px center / 16px no-repeat,
+      rgba(255, 255, 255, 0.06);
+    color: var(--ink);
+    font: inherit;
+    font-size: .95rem;
+    cursor: pointer;
+  }
+  select option { background: #1a0c2c; color: var(--ink); }
+
+  .vrow {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, .8fr) minmax(0, 1fr) minmax(0, .8fr) auto;
+    align-items: center;
+    gap: 6px 14px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+  }
+  .vrow .cell { min-width: 0; }
+  .vrow .label { display: block; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted-dim); }
+  .vrow .value { display: block; font-weight: 650; font-size: .95rem; overflow-wrap: anywhere; }
+  .vrow .req { grid-column: 1 / -1; font-size: .84rem; color: var(--muted); }
+  .vrow .sum { grid-column: 1 / -1; }
+
+  details.sum summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 36px;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: .86rem;
+    font-weight: 600;
+    list-style: none;
+    border-radius: 8px;
+  }
+  details.sum summary::-webkit-details-marker { display: none; }
+  details.sum summary::before {
+    content: "";
+    width: 6px; height: 6px;
+    border-right: 2px solid var(--accent);
+    border-bottom: 2px solid var(--accent);
+    transform: rotate(-45deg);
+    transition: transform .25s var(--ease);
+  }
+  details.sum[open] summary::before { transform: rotate(45deg); }
+  details.sum summary:hover { color: #fff; }
+  .sum-body { display: flex; gap: 10px; align-items: flex-start; flex-wrap: wrap; margin-top: 8px; }
+  .sum-body code { flex: 1 1 320px; display: block; padding: 10px 12px; line-height: 1.5; font-size: .8rem; }
+  .copy {
+    appearance: none;
+    min-height: 40px;
+    padding: 0 14px;
+    border-radius: 10px;
+    border: 1px solid var(--glass-line);
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--ink);
+    font: inherit;
+    font-size: .84rem;
+    font-weight: 650;
+    cursor: pointer;
+  }
+  .copy:hover { background: rgba(255, 255, 255, 0.12); }
+  .copy.done { color: #4ade80; border-color: rgba(74, 222, 128, .6); }
+
+  .empty { color: var(--muted); padding: 10px 2px; margin: 0; }
+
+  /* ---- news ---- */
+  .news { display: grid; gap: 12px; }
+  .news article {
+    padding: 18px 20px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+  }
+  .news time { display: block; font-size: .8rem; font-weight: 700; letter-spacing: .06em; color: var(--accent); margin-bottom: 4px; }
+  .news h3 { margin: 0 0 6px; font-size: 1.08rem; font-weight: 700; }
+  .news p { margin: 0; }
+
+  /* ---- gallery (shown once versionen.json lists pictures) ---- */
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+  .gallery figure { margin: 0; }
+  .gallery a { display: block; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,.12); }
+  .gallery img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
+  .gallery figcaption { color: var(--muted); font-size: .86rem; margin-top: 6px; }
+
+  /* ---- sidebar ---- */
+  .side { display: grid; gap: 14px; }
+  .side-card { padding: 18px 20px; }
+  .side-card h2 {
+    margin: 0 0 10px;
+    font-size: .76rem;
+    font-weight: 750;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .side-card h3 { margin: 12px 0 8px; font-size: .86rem; font-weight: 650; color: var(--muted); }
+  .side-card h3:first-of-type { margin-top: 0; }
+  .side-card p { margin: 0; color: var(--muted); font-size: .9rem; }
+  .side-card p strong { color: var(--ink); }
+  .side-card a:not(.discord-link) { color: #e3b3ff; text-underline-offset: 2px; }
+  .chips-static { display: flex; flex-wrap: wrap; gap: 6px; }
+  .side-card dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: .9rem; }
+  .side-card dt { color: var(--muted); }
+  .side-card dd { margin: 0; font-weight: 650; text-align: right; }
+
+  .discord-link {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 18px;
+    border-radius: var(--r);
+    text-decoration: none;
+    color: var(--ink);
+    background: linear-gradient(135deg, rgba(88,101,242,.20), rgba(88,101,242,.06) 55%, transparent);
+    border: 1px solid rgba(88,101,242,.42);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: blur(18px) saturate(160%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.20), 0 12px 38px rgba(0,0,0,.44);
+    transition: transform .34s var(--ease), border-color .34s var(--ease), box-shadow .34s var(--ease);
+  }
+  .discord-link:hover {
+    transform: translateY(-3px);
+    border-color: rgba(114,126,247,.85);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 22px 52px rgba(0,0,0,.5), 0 0 46px rgba(88,101,242,.42);
+  }
+  .discord-link .mark {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 46px; height: 46px;
+    border-radius: 14px;
+    color: #fff;
+    background: linear-gradient(135deg, #5865f2, #8b93f8);
+    box-shadow: 0 8px 22px rgba(88,101,242,.5);
+  }
+  .discord-link .tag { display: block; font-size: .76rem; font-weight: 750; letter-spacing: .18em; text-transform: uppercase; color: #aab4ff; }
+  .discord-link .name { display: block; font-size: 1.1rem; font-weight: 780; letter-spacing: -.02em; line-height: 1.2; }
+  .discord-link .desc { display: block; margin-top: 3px; color: var(--muted); font-size: .84rem; line-height: 1.45; }
+
+  /* ---- download window ---- */
+  dialog.dl {
+    width: min(580px, calc(100vw - 24px));
+    max-height: calc(100vh - 24px);
+    padding: 0;
+    border: 1px solid var(--glass-line);
+    border-radius: 22px;
+    background: rgba(20, 9, 34, 0.97);
+    color: var(--ink);
+    box-shadow: inset 0 1px 0 var(--glass-lit), 0 30px 80px rgba(0, 0, 0, 0.6), 0 0 60px rgba(199, 77, 255, 0.18);
+  }
+  dialog.dl::backdrop { background: rgba(6, 2, 12, 0.7); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  .dl-inner { padding: clamp(20px, 4vw, 28px); }
+  .dl-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+  .dl-head h2 { margin: 0; font-size: 1.3rem; font-weight: 750; letter-spacing: -0.02em; }
+  .x {
+    appearance: none;
+    flex: none;
+    width: 44px; height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    border: 1px solid var(--glass-line);
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
+    cursor: pointer;
+  }
+  .x:hover { background: rgba(255, 255, 255, 0.12); }
+  fieldset { border: 0; margin: 0 0 18px; padding: 0; min-width: 0; }
+  legend { padding: 0; margin-bottom: 10px; font-weight: 700; font-size: .95rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { position: relative; display: inline-flex; }
+  .chip input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .chip span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1px solid var(--glass-line);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--muted);
+    font-weight: 650;
+    font-size: .92rem;
+    transition: color .2s var(--ease), background .2s var(--ease);
+  }
+  .chip:hover span { color: #fff; }
+  .chip input:checked + span {
+    color: #fff;
+    background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+    border-color: rgba(255, 255, 255, 0.22);
+  }
+  .chip input:focus-visible + span { outline: 2px solid var(--accent-warm); outline-offset: 3px; }
+  .hint { color: var(--muted); font-size: .9rem; margin: 0; }
+  /* Before the release: the time the files go up, in place of a link. */
+  .pill-soon { opacity: .7; cursor: default; pointer-events: none; }
+  .soon-note {
+    margin: 4px 0 0;
+    padding: 16px 18px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--glass-line);
+    line-height: 1.6;
+  }
+
+  .file-card {
+    padding: 18px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(199, 77, 255, 0.42);
+  }
+  .file-card .file-name { display: block; font-weight: 700; overflow-wrap: anywhere; }
+  .file-card .file-meta { display: block; color: var(--muted); font-size: .88rem; margin: 2px 0 14px; }
+  .file-card .pill { width: 100%; }
+  .file-card details.sum { margin-top: 10px; }
+  .need {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    margin-top: 14px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: rgba(255, 176, 60, 0.10);
+    border: 1px solid rgba(255, 176, 60, 0.34);
+  }
+  .need svg { flex: none; color: #ffc46b; margin-top: 2px; }
+  .need strong { display: block; }
+  .need p { margin: 2px 0 0; color: var(--muted); font-size: .88rem; }
+  .need a { color: #ffd59a; font-weight: 650; text-underline-offset: 2px; }
+
+  /* ---- footer ---- */
+  footer {
+    border-top: 1px solid rgba(255,255,255,.08);
+    margin-top: 40px;
+    padding: 40px 0 56px;
+    text-align: center;
+    color: var(--muted-dim);
+    font-size: .85rem;
+  }
+  footer p { margin: 8px 0; }
+  footer a {
+    display: inline-block;
+    padding: 11px 7px;
+    color: var(--muted);
+    text-decoration: none;
+  }
+  footer a:hover { color: #fff; }
+
+  a:focus-visible, button:focus-visible, select:focus-visible, summary:focus-visible {
+    outline: 2px solid var(--accent-warm);
+    outline-offset: 3px;
+  }
+
+  .visually-hidden {
+    position: absolute !important;
+    width: 1px; height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  /* Phones and narrow windows: sidebar under the content, head stacked. */
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 720px) {
+    .project { flex-direction: column; align-items: stretch; gap: 20px; }
+    /* Beside the icon the name would wrap on a phone, so the icon goes on top. */
+    .project-main { flex-direction: column; align-items: flex-start; gap: 16px; }
+    .project-icon { width: 72px; height: 72px; }
+    .project-actions { width: 100%; }
+    /* One row on phones; with a fourth tab it scrolls sideways instead of wrapping. */
+    .tabs { width: 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tabs a { flex: 1 0 auto; justify-content: center; padding: 0 10px; font-size: .88rem; }
+    .vrow { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .vrow .dl-cell { grid-column: 1 / -1; }
+    .vrow .dl-cell .pill { width: 100%; }
+    .filters label { flex: 1 1 160px; }
+    select { min-width: 0; width: 100%; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .bg { animation: none; }
+    .primary::after { display: none; }
+    .primary:hover, .pill:hover, .nav-cta:hover, .discord-link:hover { transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg" id="bg" aria-hidden="true"></div>
+
+<nav class="nav" id="nav">
+  <a class="brand" href="../">
+    <svg width="30" height="30" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="lg-a" x1="6" y1="58" x2="58" y2="6" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#7c2ae8"/><stop offset="1" stop-color="#ff5cc8"/>
+        </linearGradient>
+        <linearGradient id="lg-b" x1="18" y1="10" x2="52" y2="44" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity=".45"/>
+        </linearGradient>
+      </defs>
+      <rect x="2" y="2" width="60" height="60" rx="17" fill="url(#lg-a)" opacity=".22"/>
+      <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="16.25" stroke="url(#lg-a)" stroke-width="1.5" opacity=".6"/>
+      <g opacity=".5">
+        <path d="M42 15.5 51 20.5v10L42 35.5 33 30.5v-10z" fill="url(#lg-a)" opacity=".55"/>
+        <path d="m33 20.5 9 5 9-5M42 25.5v10" stroke="#fff" stroke-width="1.3" stroke-opacity=".5"/>
+      </g>
+      <path d="M17 15v27.5a2 2 0 0 0 2 2h11.5" stroke="url(#lg-b)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M49 33.5v6.2a2 2 0 0 1-.9 1.7A12.5 12.5 0 0 1 41 43.6c-6.2 0-10.6-4.2-10.6-10.4S34.8 22.8 41 22.8c2.6 0 5 .8 6.8 2.2" stroke="url(#lg-b)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M41.5 33.6H49" stroke="url(#lg-b)" stroke-width="5.2" stroke-linecap="round"/>
+      <rect x="9" y="9" width="3.4" height="3.4" rx=".8" fill="#ff5cc8" opacity=".85"/>
+      <rect x="53" y="48" width="4" height="4" rx="1" fill="#c74dff" opacity=".8"/>
+    </svg>
+    <strong>Launch Gabi</strong>
+  </a>
+
+  <div class="nav-links" id="navLinks">
+    <a href="../#funktionen" data-i18n="nav.functions">Funktionen</a>
+    <a href="../#download" data-i18n="nav.download">Download</a>
+    <a href="../#hilfe" data-i18n="nav.help">Hilfe</a>
+    <a href="./" aria-current="page">BBHF Mobile</a>
+    <a href="https://cloud.launchgabi.com/">Cloud</a>
+    <a href="https://status.launchgabi.com/">Status</a>
+    <a href="https://discord.gg/busbahnhof" target="_blank" rel="noopener noreferrer">Discord</a>
+  </div>
+
+  <div class="lang-switch" id="langSwitch" role="group" aria-label="Sprache wählen / Choose language">
+    <button type="button" data-lang="de" aria-pressed="true">DE</button>
+    <button type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+
+  <button class="nav-menu" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Menü">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+
+  <button class="nav-cta dl-open" type="button" data-i18n="nav.cta">Herunterladen</button>
+</nav>
+
+<main class="page">
+  <div class="inner">
+
+    <!-- ========================== HEAD ========================== -->
+    <header class="project glass">
+      <div class="project-main">
+        <!-- Decorative: the name sits right next to it in the heading. -->
+        <img class="project-icon" id="projectIcon" src="icon.png" alt="" width="96" height="96">
+        <div>
+          <span class="made-for"><span class="dot"></span><span data-i18n="head.madeFor">Gemacht für das BBHF-Netzwerk</span></span>
+          <h1>BBHF Mobile</h1>
+          <p class="summary" data-i18n="head.summary">Das Handy fürs BBHF-Netzwerk: Discord, Chats, Anrufe, Kamera, Spiele und mehr.</p>
+          <ul class="tags" aria-label="Schlagwörter" id="tags">
+            <li>Discord</li>
+            <li data-i18n="tags.chats">Chats</li>
+            <li data-i18n="tags.calls">Anrufe</li>
+            <li data-i18n="tags.camera">Kamera</li>
+            <li data-i18n="tags.games">Spiele</li>
+          </ul>
+        </div>
+      </div>
+      <div class="project-actions">
+        <button class="primary dl-open" type="button">
+          <span><span data-i18n="head.download">Herunterladen</span><small id="headMeta">&nbsp;</small></span>
+        </button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <div class="content">
+
+        <nav class="tabs glass" id="tabs" aria-label="Bereiche">
+          <a href="#beschreibung" data-tab="beschreibung" data-i18n="tabs.beschreibung">Beschreibung</a>
+          <a href="#galerie" data-tab="galerie" data-i18n="tabs.galerie" hidden>Galerie</a>
+          <a href="#versionen" data-tab="versionen" data-i18n="tabs.versionen">Versionen</a>
+          <a href="#neuigkeiten" data-tab="neuigkeiten" data-i18n="tabs.neuigkeiten">Neuigkeiten</a>
+        </nav>
+
+        <!-- ===================== DESCRIPTION ===================== -->
+        <section class="panel glass" id="panel-beschreibung" data-panel="beschreibung">
+          <p data-i18n="desc.intro">BBHF Mobile steckt dir ein Handy in die Tasche. Mit <kbd>H</kbd> holst du es raus und steckst es wieder weg, mit <kbd>G</kbd> holst du dir die Maus, um es zu bedienen. Auf dem Handy läuft GabiOS, mit Discord, deinen Freunden, Anrufen, einer Kamera und Spielen, ohne dass du Minecraft verlassen musst.</p>
+
+          <div class="made-note">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+            <p data-i18n="desc.madeFor"><strong>Gemacht für das BBHF-Netzwerk.</strong> Discord, Chats, Anrufe und der Serverwechsel brauchen die Server und den Discord von BBHF.</p>
+          </div>
+
+          <h2 data-i18n="desc.featuresTitle">Was das Handy kann</h2>
+          <div class="features">
+            <div class="feature"><h3 data-i18n="desc.f1.t">Discord am Handy</h3><p data-i18n="desc.f1.b">Lies und schreib in den Channels, schick Fotos, starte Umfragen, ping Leute, reagier mit Emojis und red in Sprach-Channels mit. Du darfst am Handy genau das, was dein Discord-Account darf.</p></div>
+            <div class="feature"><h3 data-i18n="desc.f2.t">Freunde und Chats</h3><p data-i18n="desc.f2.b">Freundesanfragen, private Chats und Gruppen. Nachrichten, Pings und Anrufe erscheinen unten rechts im Bild, auch wenn das Handy in der Tasche ist.</p></div>
+            <div class="feature"><h3 data-i18n="desc.f3.t">Anrufe mit Ton und Kamera</h3><p data-i18n="desc.f3.b">Ruf Freunde direkt am Handy an. Mit Kamera sehen sie dich und die Welt hinter dir, auch wenn ihr auf verschiedenen BBHF-Servern seid. Aufgenommen wird nichts.</p></div>
+            <div class="feature"><h3 data-i18n="desc.f4.t">Kamera und Galerie</h3><p data-i18n="desc.f4.b">Fotos, Porträts mit unscharfem Hintergrund und Videos bis 60 Sekunden. Mit Zoom, Blitz, Nachtmodus, Timer und Raster. Ein Foto wird auf Wunsch dein Hintergrund.</p></div>
+            <div class="feature"><h3 data-i18n="desc.f5.t">Spiele</h3><p data-i18n="desc.f5.b">Lauf mit deinem Skin über eine kleine Map und geh in die Häuser: Kofferchaos, Snake, 2048, Blockfall, Creeper-Feld und Elytra-Flug, mit Bestenliste. Goldene Fahrkarten tauschst du gegen Spuren, die nur gut aussehen. Kein echtes Geld, keine Vorteile.</p></div>
+            <div class="feature"><h3 data-i18n="desc.f6.t">Serverwechsel mit Kameraflug</h3><p data-i18n="desc.f6.b">In der Server-App wischst du zum nächsten Server. Beim Wechsel hebt die Kamera ab, fliegt über die Landschaft und landet dort, wo du zuletzt standest. Ausschalten geht in den Einstellungen.</p></div>
+            <div class="feature"><h3 data-i18n="desc.f7.t">Appstore</h3><p data-i18n="desc.f7.b">Lade Apps nach, zum Beispiel das Lager: Es merkt sich, was in deinen Kisten liegt, und sagt dir, in welcher Kiste ein Item ist. Was es im Appstore gibt, bestimmt der Server.</p></div>
+            <div class="feature"><h3 data-i18n="desc.f8.t">GabiOS</h3><p data-i18n="desc.f8.b">Kontrollzentrum mit Taschenlampe, Nicht stören, Helligkeit und Koordinaten. Querformat, eigene Klingeltöne vom PC und Mitteilungen, die du für jede App einzeln einstellst.</p></div>
+            <div class="feature"><h3 data-i18n="desc.f9.t">Updates von selbst</h3><p data-i18n="desc.f9.b">Neue Versionen lädt das Handy im Hintergrund und meldet „Update bereit“. Neu gestartet wird nur das Handy, wenn du darauf tippst. Minecraft läuft weiter.</p></div>
+          </div>
+
+          <h2 data-i18n="desc.installTitle">In drei Schritten installiert</h2>
+          <ol class="steps">
+            <li><h3 data-i18n="desc.s1.t">Fabric installieren</h3><p data-i18n="desc.s1.b">Installiere Fabric Loader für deine Minecraft-Version, zum Beispiel mit dem <a href="https://fabricmc.net/use/installer/" target="_blank" rel="noopener noreferrer">Installer von fabricmc.net</a>. In Launch Gabi legst du einfach eine neue Instanz mit Fabric an.</p></li>
+            <li><h3 data-i18n="desc.s2.t">Mod und Fabric API in den Ordner mods</h3><p data-i18n="desc.s2.b">Lade BBHF Mobile und <a href="https://modrinth.com/mod/fabric-api" target="_blank" rel="noopener noreferrer">Fabric API</a> für dieselbe Minecraft-Version herunter und leg beide Dateien in den Ordner <code>mods</code>. Beim offiziellen Launcher unter Windows ist das <code>%appdata%\.minecraft\mods</code>. In Launch Gabi öffnest du die Instanz und nimmst unter „Installiert“ den Knopf „Datei hinzufügen“.</p></li>
+            <li><h3 data-i18n="desc.s3.t">Minecraft starten</h3><p data-i18n="desc.s3.b">Starte Minecraft mit Fabric und komm auf einen BBHF-Server. Mit <kbd>H</kbd> holst du das Handy raus.</p></li>
+          </ol>
+
+          <h2 data-i18n="desc.knowTitle">Gut zu wissen</h2>
+          <ul class="facts">
+            <li data-i18n="desc.k1">Die Tasten <kbd>H</kbd> und <kbd>G</kbd> stellst du in Minecraft unter Optionen, Steuerung um.</li>
+            <li data-i18n="desc.k2">Mit Shadern gehen Selfies und Videos nicht, und bei Videoanrufen sehen die anderen statt der Welt hinter dir nur eine gemalte Figur mit deinem Skin.</li>
+            <li data-i18n="desc.k3">Übersetzen schickt den Text der Nachricht an DeepL, ein eigener Skin geht an mineskin.org. Mit der Kamera im Discord-Call sehen alle, was hinter dir ist, vielleicht auch deine Base.</li>
+            <li data-i18n="desc.k4">Java 25 hat unter Windows einen Fehler (JDK-8394484), der Minecraft manchmal ohne Meldung beendet, auch ohne die Mod. Ganz weg ist er mit Microsoft OpenJDK ab 25.0.5.1. Wer bei Temurin bleibt, trägt im Launcher diese Java-Argumente ein: <code>-XX:+UnlockDiagnosticVMOptions -XX:+AlwaysPreTouchStacks</code></li>
+          </ul>
+        </section>
+
+        <!-- ======================= GALLERY ======================= -->
+        <section class="panel glass" id="panel-galerie" data-panel="galerie" hidden>
+          <h2 data-i18n="gallery.title">Galerie</h2>
+          <div class="gallery" id="gallery"></div>
+        </section>
+
+        <!-- ======================= VERSIONS ====================== -->
+        <section class="panel glass" id="panel-versionen" data-panel="versionen" hidden>
+          <h2 data-i18n="versions.title">Alle Dateien</h2>
+          <div class="filters">
+            <label><span data-i18n="versions.filterMc">Minecraft-Version</span><select id="filterMc"></select></label>
+            <label><span data-i18n="versions.filterLoader">Loader</span><select id="filterLoader"></select></label>
+          </div>
+          <div id="versionList" aria-live="polite"></div>
+        </section>
+
+        <!-- ========================= NEWS ======================== -->
+        <section class="panel glass" id="panel-neuigkeiten" data-panel="neuigkeiten" hidden>
+          <h2 data-i18n="news.title">Neuigkeiten</h2>
+          <div class="news" id="newsList"></div>
+        </section>
+
+        <noscript>
+          <p class="panel glass" style="margin-top:16px">Für Downloads und Versionsliste braucht diese Seite JavaScript. / Downloads and the version list need JavaScript.</p>
+        </noscript>
+      </div>
+
+      <!-- ======================= SIDEBAR ======================= -->
+      <aside class="side" aria-label="Details">
+        <section class="side-card glass">
+          <h2 data-i18n="side.compat">Kompatibel mit</h2>
+          <h3>Minecraft: Java Edition</h3>
+          <div class="chips-static" id="sideMc"></div>
+          <h3 data-i18n="side.loader">Loader</h3>
+          <div class="chips-static" id="sideLoader"></div>
+        </section>
+
+        <section class="side-card glass" id="sideNeedsCard">
+          <h2 data-i18n="side.needs">Benötigt</h2>
+          <p id="sideNeeds"></p>
+        </section>
+
+        <section class="side-card glass">
+          <h2 data-i18n="side.license">Lizenz</h2>
+          <p><strong>All Rights Reserved</strong></p>
+          <p data-i18n="side.licenseBody">Alle Rechte vorbehalten. BBHF Mobile ist für das BBHF-Netzwerk gemacht.</p>
+        </section>
+
+        <section class="side-card glass">
+          <h2 data-i18n="side.details">Details</h2>
+          <dl>
+            <dt data-i18n="side.latest">Neueste Version</dt><dd id="sideLatest">&nbsp;</dd>
+            <dt data-i18n="side.published">Veröffentlicht</dt><dd id="sidePublished">&nbsp;</dd>
+          </dl>
+        </section>
+
+        <a class="discord-link" href="https://discord.gg/busbahnhof" target="_blank" rel="noopener noreferrer">
+          <span class="mark">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.3 5.4A16.6 16.6 0 0 0 15.2 4l-.3.6c1.4.3 2.6.8 3.7 1.5-2-1-4-1.4-6.6-1.4s-4.6.5-6.6 1.4c1.1-.7 2.4-1.2 3.7-1.5L8.8 4a16.6 16.6 0 0 0-4.1 1.4C2.6 8.6 2 11.7 2.2 14.8c1.6 1.2 3.1 1.9 4.6 2.4l1-1.6c-.6-.2-1.2-.5-1.7-.9l.4-.3c3.2 1.5 6.7 1.5 9.9 0l.4.3c-.5.4-1.1.7-1.7.9l1 1.6c1.5-.5 3-1.2 4.6-2.4.3-3.6-.6-6.7-2.4-9.4ZM8.9 13.2c-.9 0-1.6-.8-1.6-1.8s.7-1.8 1.6-1.8 1.6.8 1.6 1.8-.7 1.8-1.6 1.8Zm6.2 0c-.9 0-1.6-.8-1.6-1.8s.7-1.8 1.6-1.8 1.6.8 1.6 1.8-.7 1.8-1.6 1.8Z"/></svg>
+          </span>
+          <span>
+            <span class="tag">Discord</span>
+            <span class="name">Busbahnhof</span>
+            <span class="desc" data-i18n="side.discord">Komm vorbei, quatsch mit uns und zock mit. Und wenn mal etwas klemmt, wird dir hier geholfen.</span>
+          </span>
+        </a>
+      </aside>
+    </div>
+
+    <footer>
+      <p><a href="https://status.launchgabi.com/" data-i18n="footer.status">Status &amp; bekannte Probleme</a> ·
+         <a href="https://github.com/Gabi12u/Project-Launch-Gabi" data-i18n="footer.source">Launcher-Quellcode auf GitHub</a> ·
+         <a href="https://discord.gg/busbahnhof" target="_blank" rel="noopener noreferrer">Discord</a></p>
+      <p><a href="../impressum.html" data-i18n="footer.imprint">Impressum</a> &middot; <a href="../datenschutz.html" data-i18n="footer.privacy">Datenschutzerkl&auml;rung</a> &middot; <a href="../nutzungsbedingungen.html" data-i18n="footer.terms">Nutzungsbedingungen</a></p>
+      <p data-i18n="footer.disclaimer">Kein offizielles Produkt von Mojang oder Microsoft. Minecraft ist eine Marke von Mojang AB.</p>
+    </footer>
+  </div>
+</main>
+
+<!-- ======================= DOWNLOAD WINDOW ======================= -->
+<dialog class="dl" id="dl" aria-labelledby="dlTitle">
+  <div class="dl-inner">
+    <div class="dl-head">
+      <h2 id="dlTitle" data-i18n="dl.title">BBHF Mobile herunterladen</h2>
+      <button class="x" type="button" id="dlClose" aria-label="Schließen">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <fieldset>
+      <legend data-i18n="dl.stepMc">1. Minecraft-Version</legend>
+      <div class="chips" id="dlMc"></div>
+    </fieldset>
+    <fieldset>
+      <legend data-i18n="dl.stepLoader">2. Loader</legend>
+      <div class="chips" id="dlLoader"></div>
+    </fieldset>
+    <div id="dlResult" aria-live="polite"></div>
+  </div>
+</dialog>
+
+<script>
+/* ------------------------------------------------------------------ *
+ * i18n: the same switch and storage key as the home page, so the
+ * language chosen on one page holds on the other.
+ * ------------------------------------------------------------------ */
+var I18N = {
+  de: {
+    meta: {
+      title: 'BBHF Mobile: das Handy fürs BBHF-Netzwerk | Launch Gabi',
+      description: 'BBHF Mobile bringt ein Handy in Minecraft: Discord, Chats, Anrufe, Kamera, Spiele und mehr. Gemacht für das BBHF-Netzwerk. Download für Fabric.',
+      ogTitle: 'BBHF Mobile: das Handy fürs BBHF-Netzwerk',
+      ogDescription: 'Discord, Chats, Anrufe, Kamera und Spiele auf einem Handy in Minecraft. Gemacht für das BBHF-Netzwerk.'
+    },
+    nav: { functions: 'Funktionen', download: 'Download', help: 'Hilfe', cta: 'Herunterladen', menu: 'Menü' },
+    head: {
+      madeFor: 'Gemacht für das BBHF-Netzwerk',
+      summary: 'Das Handy fürs BBHF-Netzwerk: Discord, Chats, Anrufe, Kamera, Spiele und mehr.',
+      download: 'Herunterladen',
+      meta: 'Version {version} · {loaders}',
+      tags: 'Schlagwörter'
+    },
+    tags: { chats: 'Chats', calls: 'Anrufe', camera: 'Kamera', games: 'Spiele' },
+    tabs: { label: 'Bereiche', beschreibung: 'Beschreibung', galerie: 'Galerie', versionen: 'Versionen', neuigkeiten: 'Neuigkeiten' },
+    desc: {
+      intro: 'BBHF Mobile steckt dir ein Handy in die Tasche. Mit <kbd>H</kbd> holst du es raus und steckst es wieder weg, mit <kbd>G</kbd> holst du dir die Maus, um es zu bedienen. Auf dem Handy läuft GabiOS, mit Discord, deinen Freunden, Anrufen, einer Kamera und Spielen, ohne dass du Minecraft verlassen musst.',
+      madeFor: '<strong>Gemacht für das BBHF-Netzwerk.</strong> Discord, Chats, Anrufe und der Serverwechsel brauchen die Server und den Discord von BBHF.',
+      featuresTitle: 'Was das Handy kann',
+      f1: { t: 'Discord am Handy', b: 'Lies und schreib in den Channels, schick Fotos, starte Umfragen, ping Leute, reagier mit Emojis und red in Sprach-Channels mit. Du darfst am Handy genau das, was dein Discord-Account darf.' },
+      f2: { t: 'Freunde und Chats', b: 'Freundesanfragen, private Chats und Gruppen. Nachrichten, Pings und Anrufe erscheinen unten rechts im Bild, auch wenn das Handy in der Tasche ist.' },
+      f3: { t: 'Anrufe mit Ton und Kamera', b: 'Ruf Freunde direkt am Handy an. Mit Kamera sehen sie dich und die Welt hinter dir, auch wenn ihr auf verschiedenen BBHF-Servern seid. Aufgenommen wird nichts.' },
+      f4: { t: 'Kamera und Galerie', b: 'Fotos, Porträts mit unscharfem Hintergrund und Videos bis 60 Sekunden. Mit Zoom, Blitz, Nachtmodus, Timer und Raster. Ein Foto wird auf Wunsch dein Hintergrund.' },
+      f5: { t: 'Spiele', b: 'Lauf mit deinem Skin über eine kleine Map und geh in die Häuser: Kofferchaos, Snake, 2048, Blockfall, Creeper-Feld und Elytra-Flug, mit Bestenliste. Goldene Fahrkarten tauschst du gegen Spuren, die nur gut aussehen. Kein echtes Geld, keine Vorteile.' },
+      f6: { t: 'Serverwechsel mit Kameraflug', b: 'In der Server-App wischst du zum nächsten Server. Beim Wechsel hebt die Kamera ab, fliegt über die Landschaft und landet dort, wo du zuletzt standest. Ausschalten geht in den Einstellungen.' },
+      f7: { t: 'Appstore', b: 'Lade Apps nach, zum Beispiel das Lager: Es merkt sich, was in deinen Kisten liegt, und sagt dir, in welcher Kiste ein Item ist. Was es im Appstore gibt, bestimmt der Server.' },
+      f8: { t: 'GabiOS', b: 'Kontrollzentrum mit Taschenlampe, Nicht stören, Helligkeit und Koordinaten. Querformat, eigene Klingeltöne vom PC und Mitteilungen, die du für jede App einzeln einstellst.' },
+      f9: { t: 'Updates von selbst', b: 'Neue Versionen lädt das Handy im Hintergrund und meldet „Update bereit“. Neu gestartet wird nur das Handy, wenn du darauf tippst. Minecraft läuft weiter.' },
+      installTitle: 'In drei Schritten installiert',
+      s1: { t: 'Fabric installieren', b: 'Installiere Fabric Loader für deine Minecraft-Version, zum Beispiel mit dem <a href="https://fabricmc.net/use/installer/" target="_blank" rel="noopener noreferrer">Installer von fabricmc.net</a>. In Launch Gabi legst du einfach eine neue Instanz mit Fabric an.' },
+      s2: { t: 'Mod und Fabric API in den Ordner mods', b: 'Lade BBHF Mobile und <a href="https://modrinth.com/mod/fabric-api" target="_blank" rel="noopener noreferrer">Fabric API</a> für dieselbe Minecraft-Version herunter und leg beide Dateien in den Ordner <code>mods</code>. Beim offiziellen Launcher unter Windows ist das <code>%appdata%\\.minecraft\\mods</code>. In Launch Gabi öffnest du die Instanz und nimmst unter „Installiert“ den Knopf „Datei hinzufügen“.' },
+      s3: { t: 'Minecraft starten', b: 'Starte Minecraft mit Fabric und komm auf einen BBHF-Server. Mit <kbd>H</kbd> holst du das Handy raus.' },
+      knowTitle: 'Gut zu wissen',
+      k1: 'Die Tasten <kbd>H</kbd> und <kbd>G</kbd> stellst du in Minecraft unter Optionen, Steuerung um.',
+      k2: 'Mit Shadern gehen Selfies und Videos nicht, und bei Videoanrufen sehen die anderen statt der Welt hinter dir nur eine gemalte Figur mit deinem Skin.',
+      k3: 'Übersetzen schickt den Text der Nachricht an DeepL, ein eigener Skin geht an mineskin.org. Mit der Kamera im Discord-Call sehen alle, was hinter dir ist, vielleicht auch deine Base.',
+      k4: 'Java 25 hat unter Windows einen Fehler (JDK-8394484), der Minecraft manchmal ohne Meldung beendet, auch ohne die Mod. Ganz weg ist er mit Microsoft OpenJDK ab 25.0.5.1. Wer bei Temurin bleibt, trägt im Launcher diese Java-Argumente ein: <code>-XX:+UnlockDiagnosticVMOptions -XX:+AlwaysPreTouchStacks</code>'
+    },
+    gallery: { title: 'Galerie' },
+    versions: {
+      title: 'Alle Dateien',
+      filterMc: 'Minecraft-Version',
+      filterLoader: 'Loader',
+      all: 'Alle',
+      empty: 'Keine Datei passt zu diesem Filter.',
+      version: 'Version',
+      minecraft: 'Minecraft',
+      loader: 'Loader',
+      date: 'Datum',
+      size: 'Größe',
+      download: 'Herunterladen',
+      downloadLabel: 'BBHF Mobile {version} für Minecraft {mc} mit {loader} herunterladen'
+    },
+    req: { loader: '{loader} Loader ab {version}', java: 'Java ab {version}', needs: 'braucht {names}' },
+    sum: { title: 'Prüfsumme (SHA-512)', copy: 'Kopieren', copied: 'Kopiert' },
+    news: {
+      title: 'Neuigkeiten',
+      releaseTitle: 'BBHF Mobile {version} ist da',
+      releaseBody: 'Für Minecraft {mcs}, mit {loaders}. Alle Dateien findest du unter „Versionen“.',
+      none: 'Noch keine Neuigkeiten.'
+    },
+    side: {
+      compat: 'Kompatibel mit',
+      loader: 'Loader',
+      needs: 'Benötigt',
+      needsOnly: 'für {loaders}',
+      license: 'Lizenz',
+      licenseBody: 'Alle Rechte vorbehalten. BBHF Mobile ist für das BBHF-Netzwerk gemacht.',
+      details: 'Details',
+      latest: 'Neueste Version',
+      published: 'Veröffentlicht',
+      discord: 'Komm vorbei, quatsch mit uns und zock mit. Und wenn mal etwas klemmt, wird dir hier geholfen.'
+    },
+    soon: {
+      meta: 'Ab {day}, {time} Uhr',
+      row: 'Ab {time} Uhr',
+      dialog: 'BBHF Mobile gibt es ab {day}, {time} Uhr zum Herunterladen. Schau dann einfach wieder vorbei.'
+    },
+    dl: {
+      title: 'BBHF Mobile herunterladen',
+      close: 'Schließen',
+      stepMc: '1. Minecraft-Version',
+      stepLoader: '2. Loader',
+      pickMcFirst: 'Wähle zuerst deine Minecraft-Version.',
+      pickLoader: 'Wähle den Loader.',
+      download: 'Datei herunterladen',
+      fileMeta: 'Version {version} · {size} · {date}',
+      need: 'Du brauchst auch {name}',
+      needBody: 'Lade {name} für Minecraft {mc} von der offiziellen Seite und leg es mit in den Ordner mods.',
+      needLink: 'Zu {name}'
+    },
+    error: 'Die Versionsliste ließ sich gerade nicht laden. Lade die Seite bitte neu.',
+    footer: {
+      status: 'Status &amp; bekannte Probleme',
+      source: 'Launcher-Quellcode auf GitHub',
+      imprint: 'Impressum',
+      privacy: 'Datenschutzerkl&auml;rung',
+      terms: 'Nutzungsbedingungen',
+      disclaimer: 'Kein offizielles Produkt von Mojang oder Microsoft. Minecraft ist eine Marke von Mojang AB.'
+    }
+  },
+  en: {
+    meta: {
+      title: 'BBHF Mobile: the phone for the BBHF network | Launch Gabi',
+      description: 'BBHF Mobile puts a phone into Minecraft: Discord, chats, calls, a camera, games and more. Made for the BBHF network. Download for Fabric.',
+      ogTitle: 'BBHF Mobile: the phone for the BBHF network',
+      ogDescription: 'Discord, chats, calls, a camera and games on a phone inside Minecraft. Made for the BBHF network.'
+    },
+    nav: { functions: 'Features', download: 'Download', help: 'Help', cta: 'Download', menu: 'Menu' },
+    head: {
+      madeFor: 'Made for the BBHF network',
+      summary: 'The phone for the BBHF network: Discord, chats, calls, a camera, games and more.',
+      download: 'Download',
+      meta: 'Version {version} · {loaders}',
+      tags: 'Tags'
+    },
+    tags: { chats: 'Chats', calls: 'Calls', camera: 'Camera', games: 'Games' },
+    tabs: { label: 'Sections', beschreibung: 'Description', galerie: 'Gallery', versionen: 'Versions', neuigkeiten: 'News' },
+    desc: {
+      intro: 'BBHF Mobile puts a phone in your pocket. <kbd>H</kbd> takes it out and puts it away, <kbd>G</kbd> gives you the mouse to use it. The phone runs GabiOS, with Discord, your friends, calls, a camera and games, all without leaving Minecraft.',
+      madeFor: '<strong>Made for the BBHF network.</strong> Discord, chats, calls and switching servers need the BBHF servers and the BBHF Discord.',
+      featuresTitle: 'What the phone can do',
+      f1: { t: 'Discord on the phone', b: 'Read and write in the channels, send photos, start polls, ping people, react with emojis and join voice channels. On the phone you can do exactly what your Discord account is allowed to do.' },
+      f2: { t: 'Friends and chats', b: 'Friend requests, private chats and groups. Messages, pings and calls show up in the bottom right corner, even with the phone in your pocket.' },
+      f3: { t: 'Calls with sound and camera', b: 'Call friends right from the phone. With the camera on they see you and the world behind you, even when you are on different BBHF servers. Nothing is recorded.' },
+      f4: { t: 'Camera and gallery', b: 'Photos, portraits with a blurred background and videos up to 60 seconds. With zoom, flash, night mode, timer and grid. Any photo can become your wallpaper.' },
+      f5: { t: 'Games', b: 'Walk across a small map with your own skin and step into the houses: Kofferchaos, Snake, 2048, Blockfall, Creeper Field and Elytra Flight, with a leaderboard. Golden tickets buy trails that only look nice. No real money, no advantages.' },
+      f6: { t: 'Switching servers with a camera flight', b: 'In the server app you swipe to the next server. On the switch the camera lifts off, flies over the landscape and lands where you last stood. You can turn it off in the settings.' },
+      f7: { t: 'App store', b: 'Install more apps, for example the storage app: it remembers what is in your chests and tells you which chest holds an item. The server decides what the app store offers.' },
+      f8: { t: 'GabiOS', b: 'A control centre with flashlight, do not disturb, brightness and coordinates. Landscape mode, your own ringtones from your PC and notifications you set up for each app.' },
+      f9: { t: 'Updates on their own', b: 'The phone downloads new versions in the background and says "Update ready". Only the phone restarts, and only when you tap it. Minecraft keeps running.' },
+      installTitle: 'Installed in three steps',
+      s1: { t: 'Install Fabric', b: 'Install Fabric Loader for your Minecraft version, for example with the <a href="https://fabricmc.net/use/installer/" target="_blank" rel="noopener noreferrer">installer from fabricmc.net</a>. In Launch Gabi you simply create a new instance with Fabric.' },
+      s2: { t: 'Put the mod and Fabric API into the mods folder', b: 'Download BBHF Mobile and <a href="https://modrinth.com/mod/fabric-api" target="_blank" rel="noopener noreferrer">Fabric API</a> for the same Minecraft version and put both files into the <code>mods</code> folder. With the official launcher on Windows that is <code>%appdata%\\.minecraft\\mods</code>. In Launch Gabi you open the instance and use "Add file" under "Installed".' },
+      s3: { t: 'Start Minecraft', b: 'Start Minecraft with Fabric and join a BBHF server. <kbd>H</kbd> takes the phone out.' },
+      knowTitle: 'Good to know',
+      k1: 'You can change the keys <kbd>H</kbd> and <kbd>G</kbd> in Minecraft under Options, Controls.',
+      k2: 'With shaders, selfies and videos do not work, and in video calls the others see a painted figure with your skin instead of the world behind you.',
+      k3: 'Translating sends the message text to DeepL, and a custom skin goes to mineskin.org. With the camera on in a Discord call, everyone sees what is behind you, maybe your base too.',
+      k4: 'Java 25 has a bug on Windows (JDK-8394484) that sometimes closes Minecraft without a message, with or without the mod. It is gone for good with Microsoft OpenJDK 25.0.5.1 or newer. If you stay on Temurin, add these Java arguments in your launcher: <code>-XX:+UnlockDiagnosticVMOptions -XX:+AlwaysPreTouchStacks</code>'
+    },
+    gallery: { title: 'Gallery' },
+    versions: {
+      title: 'All files',
+      filterMc: 'Minecraft version',
+      filterLoader: 'Loader',
+      all: 'All',
+      empty: 'No file matches this filter.',
+      version: 'Version',
+      minecraft: 'Minecraft',
+      loader: 'Loader',
+      date: 'Date',
+      size: 'Size',
+      download: 'Download',
+      downloadLabel: 'Download BBHF Mobile {version} for Minecraft {mc} with {loader}'
+    },
+    req: { loader: '{loader} Loader {version} or newer', java: 'Java {version} or newer', needs: 'needs {names}' },
+    sum: { title: 'Checksum (SHA-512)', copy: 'Copy', copied: 'Copied' },
+    news: {
+      title: 'News',
+      releaseTitle: 'BBHF Mobile {version} is out',
+      releaseBody: 'For Minecraft {mcs}, with {loaders}. You find every file under "Versions".',
+      none: 'No news yet.'
+    },
+    side: {
+      compat: 'Compatible with',
+      loader: 'Loader',
+      needs: 'Requires',
+      needsOnly: 'for {loaders}',
+      license: 'License',
+      licenseBody: 'All rights reserved. BBHF Mobile is made for the BBHF network.',
+      details: 'Details',
+      latest: 'Latest version',
+      published: 'Published',
+      discord: 'Come hang out, chat with us, and play together. And if something is not working, this is where you get help.'
+    },
+    soon: {
+      meta: 'From {day}, {time}',
+      row: 'From {time}',
+      dialog: 'BBHF Mobile can be downloaded from {day}, {time}. Just come back then.'
+    },
+    dl: {
+      title: 'Download BBHF Mobile',
+      close: 'Close',
+      stepMc: '1. Minecraft version',
+      stepLoader: '2. Loader',
+      pickMcFirst: 'Pick your Minecraft version first.',
+      pickLoader: 'Pick the loader.',
+      download: 'Download file',
+      fileMeta: 'Version {version} · {size} · {date}',
+      need: 'You also need {name}',
+      needBody: 'Get {name} for Minecraft {mc} from its official page and put it into the mods folder too.',
+      needLink: 'Go to {name}'
+    },
+    error: 'The version list could not be loaded right now. Please reload the page.',
+    footer: {
+      status: 'Status &amp; known issues',
+      source: 'Launcher source on GitHub',
+      imprint: 'Imprint',
+      privacy: 'Privacy policy',
+      terms: 'Terms of use',
+      disclaimer: 'Not an official product of Mojang or Microsoft. Minecraft is a trademark of Mojang AB.'
+    }
+  }
+};
+
+var LANG_KEY = 'lg-lang';
+var lang = 'de';
+
+function loadSavedLang() {
+  try { return localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'de'; } catch (e) { return 'de'; }
+}
+function saveLang(value) {
+  try { localStorage.setItem(LANG_KEY, value); } catch (e) { /* storage unavailable, ignore */ }
+}
+function t(path, vars) {
+  var parts = path.split('.');
+  var node = I18N[lang];
+  for (var i = 0; i < parts.length && node != null; i++) node = node[parts[i]];
+  if (node == null) {
+    node = I18N.de;
+    for (var j = 0; j < parts.length && node != null; j++) node = node[parts[j]];
+  }
+  var text = node == null ? '' : String(node);
+  if (vars) text = text.replace(/\{(\w+)\}/g, function (m, k) { return vars[k] != null ? vars[k] : m; });
+  return text;
+}
+function setMeta(selector, content) {
+  var el = document.querySelector(selector);
+  if (el) el.setAttribute('content', content);
+}
+
+/* ------------------------------------------------------------------ *
+ * The version list. Everything below the head (download window,
+ * filters, version rows, news, sidebar) is built from versionen.json.
+ * ------------------------------------------------------------------ */
+var DATA = null;
+var LOAD_FAILED = false;
+var dlState = { mc: null, loader: null };
+
+function el(tag, attrs, children) {
+  var node = document.createElement(tag);
+  if (attrs) {
+    for (var key in attrs) {
+      if (attrs[key] == null) continue;
+      if (key === 'text') node.textContent = attrs[key];
+      else if (key === 'html') node.innerHTML = attrs[key];
+      else node.setAttribute(key, attrs[key]);
+    }
+  }
+  (children || []).forEach(function (child) { if (child) node.appendChild(child); });
+  return node;
+}
+
+/** Numeric comparison of dotted versions: 26.3 > 26.1.2 > 1.21.11. */
+function cmpVersion(a, b) {
+  var pa = String(a).split(/[.\-+]/), pb = String(b).split(/[.\-+]/);
+  for (var i = 0; i < Math.max(pa.length, pb.length); i++) {
+    var x = pa[i] == null ? '0' : pa[i], y = pb[i] == null ? '0' : pb[i];
+    var nx = /^\d+$/.test(x) ? Number(x) : NaN, ny = /^\d+$/.test(y) ? Number(y) : NaN;
+    if (!isNaN(nx) && !isNaN(ny)) { if (nx !== ny) return nx - ny; }
+    else if (x !== y) return x < y ? -1 : 1;
+  }
+  return 0;
+}
+function unique(list) {
+  var out = [];
+  list.forEach(function (v) { if (out.indexOf(v) < 0) out.push(v); });
+  return out;
+}
+function files() { return DATA && Array.isArray(DATA.dateien) ? DATA.dateien.slice() : []; }
+function mcVersions(list) { return unique((list || files()).map(function (f) { return f.minecraft; })).sort(function (a, b) { return cmpVersion(b, a); }); }
+function loaderIds(list) { return unique((list || files()).map(function (f) { return f.loader; })).sort(function (a, b) { return loaderName(a).localeCompare(loaderName(b)); }); }
+function loaderName(id) {
+  var names = (DATA && DATA.loader) || {};
+  return names[id] || (String(id).charAt(0).toUpperCase() + String(id).slice(1));
+}
+function newestFirst(a, b) {
+  return cmpVersion(b.version, a.version) || String(b.datum).localeCompare(String(a.datum)) || cmpVersion(b.minecraft, a.minecraft);
+}
+/** Exactly one file for a Minecraft version and loader: the newest mod version. */
+function pick(mc, loader) {
+  var list = files().filter(function (f) { return f.minecraft === mc && f.loader === loader; }).sort(newestFirst);
+  return list[0] || null;
+}
+function locale() { return lang === 'en' ? 'en-US' : 'de-DE'; }
+function fmtSize(bytes) {
+  return (bytes / 1048576).toLocaleString(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' MB';
+}
+function fmtDate(iso) {
+  var d = new Date(iso + 'T12:00:00');
+  if (isNaN(d.getTime())) return iso;
+  return new Intl.DateTimeFormat(locale(), lang === 'en'
+    ? { year: 'numeric', month: 'short', day: 'numeric' }
+    : { year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+}
+/* Until the files are online, versionen.json carries "freigabe": the moment
+ * they go up. The page then shows that time instead of download links. */
+function releasePending() { return !!(DATA && DATA.freigabe); }
+function releaseParts() {
+  var d = new Date(DATA.freigabe);
+  if (isNaN(d.getTime())) return { day: String(DATA.freigabe), time: '' };
+  return {
+    day: new Intl.DateTimeFormat(locale(), lang === 'en' ? { month: 'short', day: 'numeric' } : { day: '2-digit', month: '2-digit' }).format(d),
+    time: new Intl.DateTimeFormat(locale(), { hour: lang === 'en' ? 'numeric' : '2-digit', minute: '2-digit' }).format(d)
+  };
+}
+function fmtList(items) {
+  try { return new Intl.ListFormat(locale(), { style: 'long', type: 'conjunction' }).format(items); }
+  catch (e) { return items.join(', '); }
+}
+function dep(key) {
+  var deps = (DATA && DATA.abhaengigkeiten) || {};
+  return deps[key] || { name: key, link: null };
+}
+
+function checksum(hash) {
+  var button = el('button', { type: 'button', 'class': 'copy', text: t('sum.copy') });
+  button.addEventListener('click', function () {
+    function done() {
+      button.textContent = t('sum.copied');
+      button.classList.add('done');
+      setTimeout(function () { button.textContent = t('sum.copy'); button.classList.remove('done'); }, 1600);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(hash).then(done, function () {});
+  });
+  return el('details', { 'class': 'sum' }, [
+    el('summary', { text: t('sum.title') }),
+    el('div', { 'class': 'sum-body' }, [el('code', { text: hash }), button])
+  ]);
+}
+
+/* ---- head and sidebar ---- */
+function renderHeadAndSide() {
+  var all = files();
+  var newest = all.slice().sort(newestFirst)[0];
+  var headMeta = document.getElementById('headMeta');
+  headMeta.textContent = releasePending() ? t('soon.meta', releaseParts())
+    : newest ? t('head.meta', { version: newest.version, loaders: fmtList(loaderIds().map(loaderName)) }) : '\u00a0';
+
+  var sideMc = document.getElementById('sideMc');
+  sideMc.textContent = '';
+  mcVersions().forEach(function (v) { sideMc.appendChild(el('span', { 'class': 'chip-static', text: v })); });
+  var sideLoader = document.getElementById('sideLoader');
+  sideLoader.textContent = '';
+  loaderIds().forEach(function (id) { sideLoader.appendChild(el('span', { 'class': 'chip-static', text: loaderName(id) })); });
+
+  // Every dependency once, with the loaders it applies to when not all.
+  var needs = document.getElementById('sideNeeds');
+  needs.textContent = '';
+  var loaders = loaderIds();
+  var keys = unique([].concat.apply([], all.map(function (f) { return f.braucht || []; })));
+  keys.forEach(function (key, i) {
+    var d = dep(key);
+    var users = loaderIds(all.filter(function (f) { return (f.braucht || []).indexOf(key) >= 0; }));
+    if (i > 0) needs.appendChild(document.createTextNode(', '));
+    needs.appendChild(d.link ? el('a', { href: d.link, target: '_blank', rel: 'noopener noreferrer', text: d.name }) : el('strong', { text: d.name }));
+    if (users.length < loaders.length) needs.appendChild(document.createTextNode(' (' + t('side.needsOnly', { loaders: fmtList(users.map(loaderName)) }) + ')'));
+  });
+  document.getElementById('sideNeedsCard').hidden = keys.length === 0;
+
+  document.getElementById('sideLatest').textContent = newest ? newest.version : '\u00a0';
+  document.getElementById('sidePublished').textContent = newest ? fmtDate(newest.datum) : '\u00a0';
+}
+
+/* ---- versions tab ---- */
+var filter = { mc: '', loader: '' };
+function fillSelect(select, values, current, label) {
+  select.textContent = '';
+  select.appendChild(el('option', { value: '', text: t('versions.all') }));
+  values.forEach(function (v) { select.appendChild(el('option', { value: v, text: label ? label(v) : v })); });
+  select.value = values.indexOf(current) >= 0 ? current : '';
+}
+function renderVersions() {
+  var listEl = document.getElementById('versionList');
+  fillSelect(document.getElementById('filterMc'), mcVersions(), filter.mc);
+  fillSelect(document.getElementById('filterLoader'), loaderIds(), filter.loader, loaderName);
+  listEl.textContent = '';
+  if (LOAD_FAILED) { listEl.appendChild(el('p', { 'class': 'empty', text: t('error') })); return; }
+  var rows = files().filter(function (f) {
+    return (!filter.mc || f.minecraft === filter.mc) && (!filter.loader || f.loader === filter.loader);
+  }).sort(newestFirst);
+  if (rows.length === 0) { listEl.appendChild(el('p', { 'class': 'empty', text: t('versions.empty') })); return; }
+  rows.forEach(function (f) {
+    function cell(label, value) {
+      return el('div', { 'class': 'cell' }, [el('span', { 'class': 'label', text: label }), el('span', { 'class': 'value', text: value })]);
+    }
+    var req = [];
+    if (f.loaderAb) req.push(t('req.loader', { loader: loaderName(f.loader), version: f.loaderAb }));
+    if (f.javaAb) req.push(t('req.java', { version: f.javaAb }));
+    if (f.braucht && f.braucht.length) req.push(t('req.needs', { names: fmtList(f.braucht.map(function (k) { return dep(k).name; })) }));
+    listEl.appendChild(el('div', { 'class': 'vrow' }, [
+      cell(t('versions.version'), f.version),
+      cell(t('versions.minecraft'), f.minecraft),
+      cell(t('versions.loader'), loaderName(f.loader)),
+      cell(t('versions.date'), fmtDate(f.datum)),
+      cell(t('versions.size'), fmtSize(f.groesse)),
+      el('div', { 'class': 'cell dl-cell' }, [
+        releasePending() ? el('span', { 'class': 'pill pill-soon', text: t('soon.row', releaseParts()) }) : el('a', {
+          'class': 'pill', href: f.datei, download: '',
+          'aria-label': t('versions.downloadLabel', { version: f.version, mc: f.minecraft, loader: loaderName(f.loader) }),
+          text: t('versions.download')
+        })
+      ]),
+      req.length ? el('div', { 'class': 'req', text: req.join(' · ') }) : null,
+      checksum(f.sha512)
+    ]));
+  });
+}
+document.getElementById('filterMc').addEventListener('change', function (e) { filter.mc = e.target.value; renderVersions(); });
+document.getElementById('filterLoader').addEventListener('change', function (e) { filter.loader = e.target.value; renderVersions(); });
+
+/* ---- news tab ---- */
+function renderNews() {
+  var listEl = document.getElementById('newsList');
+  listEl.textContent = '';
+  var items = [];
+  // One entry per mod version, built from its files, once they are online.
+  if (!releasePending()) unique(files().map(function (f) { return f.version; })).forEach(function (version) {
+    var group = files().filter(function (f) { return f.version === version; });
+    var date = group.map(function (f) { return f.datum; }).sort()[0];
+    items.push({
+      datum: date,
+      titel: t('news.releaseTitle', { version: version }),
+      text: t('news.releaseBody', { mcs: fmtList(mcVersions(group)), loaders: fmtList(loaderIds(group).map(loaderName)) })
+    });
+  });
+  // Plus anything written by hand: { "datum", "titel": {de, en}, "text": {de, en} }.
+  ((DATA && DATA.neuigkeiten) || []).forEach(function (n) {
+    function pickLang(v) { return v && typeof v === 'object' ? (v[lang] || v.de || '') : (v || ''); }
+    items.push({ datum: n.datum, titel: pickLang(n.titel), text: pickLang(n.text) });
+  });
+  items.sort(function (a, b) { return String(b.datum).localeCompare(String(a.datum)); });
+  if (LOAD_FAILED) { listEl.appendChild(el('p', { 'class': 'empty', text: t('error') })); return; }
+  if (items.length === 0) { listEl.appendChild(el('p', { 'class': 'empty', text: t('news.none') })); return; }
+  items.forEach(function (n) {
+    listEl.appendChild(el('article', null, [
+      el('time', { datetime: n.datum, text: fmtDate(n.datum) }),
+      el('h3', { text: n.titel }),
+      el('p', { text: n.text })
+    ]));
+  });
+}
+
+/* ---- gallery tab, hidden while the list holds no pictures ---- */
+function hasGallery() { return !!(DATA && Array.isArray(DATA.galerie) && DATA.galerie.length > 0); }
+function renderGallery() {
+  var box = document.getElementById('gallery');
+  box.textContent = '';
+  if (!hasGallery()) return;
+  DATA.galerie.forEach(function (g) {
+    var caption = g.text && typeof g.text === 'object' ? (g.text[lang] || g.text.de || '') : (g.text || '');
+    box.appendChild(el('figure', null, [
+      el('a', { href: g.bild, target: '_blank', rel: 'noopener' }, [el('img', { src: g.bild, alt: caption, loading: 'lazy' })]),
+      caption ? el('figcaption', { text: caption }) : null
+    ]));
+  });
+}
+
+/* ---- download window ---- */
+var dialog = document.getElementById('dl');
+var opener = null;
+
+function radio(name, value, label, checked) {
+  var input = el('input', { type: 'radio', name: name, value: value });
+  input.checked = !!checked;
+  return el('label', { 'class': 'chip' }, [input, el('span', { text: label })]);
+}
+function renderDlMc() {
+  var box = document.getElementById('dlMc');
+  box.textContent = '';
+  if (LOAD_FAILED) { box.appendChild(el('p', { 'class': 'hint', text: t('error') })); return; }
+  mcVersions().forEach(function (v) { box.appendChild(radio('dl-mc', v, v, dlState.mc === v)); });
+}
+function renderDlLoader() {
+  var box = document.getElementById('dlLoader');
+  var hadFocus = box.contains(document.activeElement);
+  box.textContent = '';
+  if (!dlState.mc) { box.appendChild(el('p', { 'class': 'hint', text: t('dl.pickMcFirst') })); return; }
+  var ids = loaderIds(files().filter(function (f) { return f.minecraft === dlState.mc; }));
+  if (ids.indexOf(dlState.loader) < 0) dlState.loader = ids.length === 1 ? ids[0] : null;
+  ids.forEach(function (id) { box.appendChild(radio('dl-loader', id, loaderName(id), dlState.loader === id)); });
+  if (hadFocus) {
+    var checked = box.querySelector('input:checked') || box.querySelector('input');
+    if (checked) checked.focus();
+  }
+}
+function renderDlResult() {
+  var box = document.getElementById('dlResult');
+  box.textContent = '';
+  if (!dlState.mc) return;
+  if (!dlState.loader) { box.appendChild(el('p', { 'class': 'hint', text: t('dl.pickLoader') })); return; }
+  var f = pick(dlState.mc, dlState.loader);
+  if (!f) return;
+  var name = f.datei.split('/').pop();
+  var reqs = [];
+  if (f.loaderAb) reqs.push(t('req.loader', { loader: loaderName(f.loader), version: f.loaderAb }));
+  if (f.javaAb) reqs.push(t('req.java', { version: f.javaAb }));
+  var card = el('div', { 'class': 'file-card' }, [
+    el('span', { 'class': 'file-name', text: name }),
+    el('span', { 'class': 'file-meta', text: t('dl.fileMeta', { version: f.version, size: fmtSize(f.groesse), date: fmtDate(f.datum) }) + (reqs.length ? ' · ' + reqs.join(' · ') : '') }),
+    el('a', { 'class': 'pill', id: 'dlFile', href: f.datei, download: '', text: t('dl.download') }),
+    checksum(f.sha512)
+  ]);
+  box.appendChild(card);
+  (f.braucht || []).forEach(function (key) {
+    var d = dep(key);
+    var body = el('p', { text: t('dl.needBody', { name: d.name, mc: f.minecraft }) + ' ' });
+    if (d.link) body.appendChild(el('a', { href: d.link, target: '_blank', rel: 'noopener noreferrer', text: t('dl.needLink', { name: d.name }) }));
+    box.appendChild(el('div', { 'class': 'need' }, [
+      el('span', { html: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>' }),
+      el('div', null, [el('strong', { text: t('dl.need', { name: d.name }) }), body])
+    ]));
+  });
+}
+function renderDialog() {
+  var pending = releasePending();
+  var sets = dialog.querySelectorAll('fieldset');
+  for (var i = 0; i < sets.length; i++) sets[i].hidden = pending;
+  if (pending) {
+    document.getElementById('dlMc').textContent = '';
+    document.getElementById('dlLoader').textContent = '';
+    var box = document.getElementById('dlResult');
+    box.textContent = '';
+    box.appendChild(el('p', { 'class': 'soon-note', text: t('soon.dialog', releaseParts()) }));
+    return;
+  }
+  renderDlMc(); renderDlLoader(); renderDlResult();
+}
+
+document.getElementById('dlMc').addEventListener('change', function (e) {
+  if (e.target.name !== 'dl-mc') return;
+  dlState.mc = e.target.value;
+  renderDlLoader();
+  renderDlResult();
+});
+document.getElementById('dlLoader').addEventListener('change', function (e) {
+  if (e.target.name !== 'dl-loader') return;
+  dlState.loader = e.target.value;
+  renderDlResult();
+});
+
+function openDialog(from) {
+  opener = from || document.activeElement;
+  renderDialog();
+  if (typeof dialog.showModal === 'function') dialog.showModal();
+  else dialog.setAttribute('open', '');
+  var first = dialog.querySelector('#dlMc input:checked') || dialog.querySelector('#dlMc input') || document.getElementById('dlClose');
+  first.focus();
+}
+function closeDialog() {
+  if (typeof dialog.close === 'function') dialog.close();
+  else dialog.removeAttribute('open');
+}
+dialog.addEventListener('close', function () { if (opener && opener.focus) opener.focus(); });
+document.getElementById('dlClose').addEventListener('click', closeDialog);
+// A click on the dark area around the window closes it.
+dialog.addEventListener('click', function (e) {
+  if (e.target !== dialog) return;
+  var r = dialog.getBoundingClientRect();
+  if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) closeDialog();
+});
+document.addEventListener('click', function (e) {
+  var button = e.target.closest && e.target.closest('.dl-open');
+  if (button) openDialog(button);
+});
+
+/* ---- tabs: each one has its own address (#versionen and so on) ---- */
+var TABS = ['beschreibung', 'galerie', 'versionen', 'neuigkeiten'];
+function currentTab() {
+  var hash = decodeURIComponent(location.hash.replace(/^#/, ''));
+  if (TABS.indexOf(hash) < 0) return 'beschreibung';
+  if (hash === 'galerie' && !hasGallery()) return 'beschreibung';
+  return hash;
+}
+function showTab() {
+  var tab = currentTab();
+  TABS.forEach(function (name) {
+    document.querySelector('[data-panel="' + name + '"]').hidden = name !== tab;
+    var link = document.querySelector('[data-tab="' + name + '"]');
+    if (name === tab) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  });
+  document.querySelector('[data-tab="galerie"]').hidden = !hasGallery();
+}
+window.addEventListener('hashchange', showTab);
+
+/* ---- language ---- */
+function applyLanguage() {
+  document.documentElement.lang = lang;
+  document.title = t('meta.title');
+  setMeta('meta[name="description"]', t('meta.description'));
+  setMeta('meta[property="og:title"]', t('meta.ogTitle'));
+  setMeta('meta[property="og:description"]', t('meta.ogDescription'));
+  var nodes = document.querySelectorAll('[data-i18n]');
+  for (var i = 0; i < nodes.length; i++) nodes[i].innerHTML = t(nodes[i].getAttribute('data-i18n'));
+  var buttons = document.querySelectorAll('.lang-switch button');
+  for (var j = 0; j < buttons.length; j++) buttons[j].setAttribute('aria-pressed', buttons[j].getAttribute('data-lang') === lang ? 'true' : 'false');
+  document.querySelector('.nav-menu').setAttribute('aria-label', t('nav.menu'));
+  document.getElementById('dlClose').setAttribute('aria-label', t('dl.close'));
+  document.getElementById('tabs').setAttribute('aria-label', t('tabs.label'));
+  document.getElementById('tags').setAttribute('aria-label', t('head.tags'));
+  renderAll();
+}
+function renderAll() {
+  renderHeadAndSide();
+  renderVersions();
+  renderNews();
+  renderGallery();
+  showTab();
+  if (dialog.open) renderDialog();
+}
+
+document.addEventListener('click', function (ev) {
+  var btn = ev.target.closest && ev.target.closest('.lang-switch button');
+  if (!btn) return;
+  var value = btn.getAttribute('data-lang');
+  if ((value !== 'de' && value !== 'en') || value === lang) return;
+  lang = value;
+  saveLang(value);
+  applyLanguage();
+});
+
+/* ---- phone menu, as on the home page ---- */
+(function () {
+  var nav = document.getElementById('nav');
+  var button = document.querySelector('.nav-menu');
+  function setOpen(open) {
+    nav.classList.toggle('open', open);
+    button.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  button.addEventListener('click', function () { setOpen(!nav.classList.contains('open')); });
+  document.getElementById('navLinks').addEventListener('click', function (ev) {
+    if (ev.target.closest('a')) setOpen(false);
+  });
+  document.addEventListener('click', function (ev) {
+    if (nav.classList.contains('open') && !nav.contains(ev.target)) setOpen(false);
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape') setOpen(false);
+  });
+})();
+
+/* ---- background and frosted nav, as on the home page ---- */
+(function () {
+  var bg = document.getElementById('bg');
+  var img = new Image();
+  img.onload = function () { bg.classList.add('ready'); };
+  img.onerror = function () { bg.classList.add('failed'); };
+  img.src = '../assets/end-bg.jpg';
+  var nav = document.getElementById('nav');
+  function sync() { nav.classList.toggle('solid', window.scrollY > 40); }
+  window.addEventListener('scroll', sync, { passive: true });
+  sync();
+})();
+
+/* ---- start ---- */
+lang = loadSavedLang();
+applyLanguage();
+fetch('versionen.json', { cache: 'no-cache' })
+  .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
+  .then(function (json) { DATA = json; renderAll(); })
+  .catch(function () { LOAD_FAILED = true; renderAll(); });
+</script>
+</body>
+</html>
