@@ -911,15 +911,16 @@
       </div>
     </header>
 
+    <!-- Above both columns, so the panel and the sidebar start on one line. -->
+    <nav class="tabs glass" id="tabs" aria-label="Bereiche">
+      <a href="#beschreibung" data-tab="beschreibung" data-i18n="tabs.beschreibung">Beschreibung</a>
+      <a href="#galerie" data-tab="galerie" data-i18n="tabs.galerie" hidden>Galerie</a>
+      <a href="#versionen" data-tab="versionen" data-i18n="tabs.versionen">Versionen</a>
+      <a href="#neuigkeiten" data-tab="neuigkeiten" data-i18n="tabs.neuigkeiten">Neuigkeiten</a>
+    </nav>
+
     <div class="layout">
       <div class="content">
-
-        <nav class="tabs glass" id="tabs" aria-label="Bereiche">
-          <a href="#beschreibung" data-tab="beschreibung" data-i18n="tabs.beschreibung">Beschreibung</a>
-          <a href="#galerie" data-tab="galerie" data-i18n="tabs.galerie" hidden>Galerie</a>
-          <a href="#versionen" data-tab="versionen" data-i18n="tabs.versionen">Versionen</a>
-          <a href="#neuigkeiten" data-tab="neuigkeiten" data-i18n="tabs.neuigkeiten">Neuigkeiten</a>
-        </nav>
 
         <!-- ===================== DESCRIPTION ===================== -->
         <section class="panel glass" id="panel-beschreibung" data-panel="beschreibung">
@@ -1034,6 +1035,7 @@
          <a href="https://discord.gg/busbahnhof" target="_blank" rel="noopener noreferrer">Discord</a></p>
       <p><a href="../impressum.html" data-i18n="footer.imprint">Impressum</a> &middot; <a href="../datenschutz.html" data-i18n="footer.privacy">Datenschutzerkl&auml;rung</a> &middot; <a href="../nutzungsbedingungen.html" data-i18n="footer.terms">Nutzungsbedingungen</a></p>
       <p data-i18n="footer.disclaimer">Kein offizielles Produkt von Mojang oder Microsoft. Minecraft ist eine Marke von Mojang AB.</p>
+      <p data-i18n="footer.copyright">&copy; 2026-2027 Gabi. Alle Rechte vorbehalten.</p>
     </footer>
   </div>
 </main>
@@ -1165,7 +1167,8 @@ var I18N = {
       imprint: 'Impressum',
       privacy: 'Datenschutzerkl&auml;rung',
       terms: 'Nutzungsbedingungen',
-      disclaimer: 'Kein offizielles Produkt von Mojang oder Microsoft. Minecraft ist eine Marke von Mojang AB.'
+      disclaimer: 'Kein offizielles Produkt von Mojang oder Microsoft. Minecraft ist eine Marke von Mojang AB.',
+      copyright: '&copy; 2026-2027 Gabi. Alle Rechte vorbehalten.'
     }
   },
   en: {
@@ -1268,7 +1271,8 @@ var I18N = {
       imprint: 'Imprint',
       privacy: 'Privacy policy',
       terms: 'Terms of use',
-      disclaimer: 'Not an official product of Mojang or Microsoft. Minecraft is a trademark of Mojang AB.'
+      disclaimer: 'Not an official product of Mojang or Microsoft. Minecraft is a trademark of Mojang AB.',
+      copyright: '&copy; 2026-2027 Gabi. All rights reserved.'
     }
   }
 };
