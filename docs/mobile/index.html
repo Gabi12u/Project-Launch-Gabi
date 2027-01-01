@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BBHF Mobile: das Handy fürs BBHF-Netzwerk | Launch Gabi</title>
-<meta name="description" content="BBHF Mobile bringt ein Handy in Minecraft: Discord, Chats, Anrufe, Kamera, Spiele und mehr. Gemacht für das BBHF-Netzwerk. Download für Fabric.">
+<meta name="description" content="BBHF Mobile bringt ein Handy in Minecraft: Discord, Chats, Anrufe, Kamera, Spiele und mehr. Gemacht für das BBHF-Netzwerk. Download für Fabric, Quilt, NeoForge und Forge.">
 <meta name="theme-color" content="#0a0512">
 <link rel="canonical" href="https://launchgabi.com/mobile/">
 
@@ -735,6 +735,7 @@
   }
   .chip input:focus-visible + span { outline: 2px solid var(--accent-warm); outline-offset: 3px; }
   .hint { color: var(--muted); font-size: .9rem; margin: 0; }
+  .old-file { margin: 0 0 16px; }
   /* Before the release: the time the files go up, in place of a link. */
   .pill-soon { opacity: .7; cursor: default; pointer-events: none; }
   .soon-note {
@@ -941,20 +942,22 @@
             <div class="feature"><h3 data-i18n="desc.f6.t">Serverwechsel mit Kameraflug</h3><p data-i18n="desc.f6.b">In der Server-App wischst du zum nächsten Server. Beim Wechsel hebt die Kamera ab, fliegt über die Landschaft und landet dort, wo du zuletzt standest. Ausschalten geht in den Einstellungen.</p></div>
             <div class="feature"><h3 data-i18n="desc.f7.t">Appstore</h3><p data-i18n="desc.f7.b">Lade Apps nach, zum Beispiel das Lager: Es merkt sich, was in deinen Kisten liegt, und sagt dir, in welcher Kiste ein Item ist. Was es im Appstore gibt, bestimmt der Server.</p></div>
             <div class="feature"><h3 data-i18n="desc.f8.t">GabiOS</h3><p data-i18n="desc.f8.b">Kontrollzentrum mit Taschenlampe, Nicht stören, Helligkeit und Koordinaten. Querformat, eigene Klingeltöne vom PC und Mitteilungen, die du für jede App einzeln einstellst.</p></div>
-            <div class="feature"><h3 data-i18n="desc.f9.t">Updates von selbst</h3><p data-i18n="desc.f9.b">Neue Versionen lädt das Handy im Hintergrund und meldet „Update bereit“. Neu gestartet wird nur das Handy, wenn du darauf tippst. Minecraft läuft weiter.</p></div>
+            <div class="feature"><h3 data-i18n="desc.f9.t">Updates von selbst</h3><p data-i18n="desc.f9.b">Neue Versionen lädt das Handy im Hintergrund und meldet „Update bereit“. Neu gestartet wird nur das Handy, wenn du darauf tippst. Minecraft läuft weiter. Selten gilt ein Update erst beim nächsten Start von Minecraft.</p></div>
           </div>
 
           <h2 data-i18n="desc.installTitle">In drei Schritten installiert</h2>
           <ol class="steps">
-            <li><h3 data-i18n="desc.s1.t">Fabric installieren</h3><p data-i18n="desc.s1.b">Installiere Fabric Loader für deine Minecraft-Version, zum Beispiel mit dem <a href="https://fabricmc.net/use/installer/" target="_blank" rel="noopener noreferrer">Installer von fabricmc.net</a>. In Launch Gabi legst du einfach eine neue Instanz mit Fabric an.</p></li>
-            <li><h3 data-i18n="desc.s2.t">Mod und Fabric API in den Ordner mods</h3><p data-i18n="desc.s2.b">Lade BBHF Mobile und <a href="https://modrinth.com/mod/fabric-api" target="_blank" rel="noopener noreferrer">Fabric API</a> für dieselbe Minecraft-Version herunter und leg beide Dateien in den Ordner <code>mods</code>. Beim offiziellen Launcher unter Windows ist das <code>%appdata%\.minecraft\mods</code>. In Launch Gabi öffnest du die Instanz und nimmst unter „Installiert“ den Knopf „Datei hinzufügen“.</p></li>
-            <li><h3 data-i18n="desc.s3.t">Minecraft starten</h3><p data-i18n="desc.s3.b">Starte Minecraft mit Fabric und komm auf einen BBHF-Server. Mit <kbd>H</kbd> holst du das Handy raus.</p></li>
+            <li><h3 data-i18n="desc.s1.t">Loader installieren</h3><p data-i18n="desc.s1.b">BBHF Mobile gibt es für <a href="https://fabricmc.net/use/installer/" target="_blank" rel="noopener noreferrer">Fabric</a>, <a href="https://quiltmc.org/en/install/" target="_blank" rel="noopener noreferrer">Quilt</a>, <a href="https://neoforged.net/" target="_blank" rel="noopener noreferrer">NeoForge</a> und <a href="https://files.minecraftforge.net/net/minecraftforge/forge/" target="_blank" rel="noopener noreferrer">Forge</a>. Installiere einen davon für deine Minecraft-Version. In Launch Gabi legst du einfach eine neue Instanz an und wählst den Loader aus.</p></li>
+            <li><h3 data-i18n="desc.s2.t">Mod in den Ordner mods</h3><p data-i18n="desc.s2.b">Lade BBHF Mobile für deine Minecraft-Version und deinen Loader herunter und leg die Datei in den Ordner <code>mods</code>. Liegt dort schon eine ältere BBHF-Mobile-Datei, lösch sie zuerst. Mit Fabric und Quilt brauchst du auch <a href="https://modrinth.com/mod/fabric-api" target="_blank" rel="noopener noreferrer">Fabric API</a> für dieselbe Minecraft-Version, mit NeoForge und Forge nichts weiter. Beim offiziellen Launcher unter Windows ist der Ordner <code>%appdata%\.minecraft\mods</code>. In Launch Gabi öffnest du die Instanz und nimmst unter „Installiert“ den Knopf „Datei hinzufügen“.</p></li>
+            <li><h3 data-i18n="desc.s3.t">Minecraft starten</h3><p data-i18n="desc.s3.b">Starte Minecraft mit deinem Loader und komm auf einen BBHF-Server. Mit <kbd>H</kbd> holst du das Handy raus.</p></li>
           </ol>
 
           <h2 data-i18n="desc.knowTitle">Gut zu wissen</h2>
           <ul class="facts">
             <li data-i18n="desc.k1">Die Tasten <kbd>H</kbd> und <kbd>G</kbd> stellst du in Minecraft unter Optionen, Steuerung um.</li>
-            <li data-i18n="desc.k2">Mit Shadern gehen Selfies und Videos nicht, und bei Videoanrufen sehen die anderen statt der Welt hinter dir nur eine gemalte Figur mit deinem Skin.</li>
+            <li data-i18n="desc.k2">Ab Version 0.7.3 geht die Handykamera auch mit Shadern (Iris), samt Selfies, Videos und Videoanrufen. Das Kamerabild selbst zeigt keine Shader-Effekte.</li>
+            <li data-i18n="desc.k5">Ab Version 0.7.4 sehen Spieler neben oder hinter dir live, was du am Handy machst. Discord, Chats, Anrufe, Support, Fotos und Einstellungen sind dabei immer verwischt. Abschalten kannst du das am Handy unter Einstellungen, Privatsphäre.</li>
+            <li data-i18n="desc.k6">Ab Version 0.7.3 schaut das Handy beim Start und danach jede Stunde auf launchgabi.com nach Updates. Abschalten kannst du das am Handy unter Einstellungen, Allgemein, „Softwareupdate“.</li>
             <li data-i18n="desc.k3">Übersetzen schickt den Text der Nachricht an DeepL, ein eigener Skin geht an mineskin.org. Mit der Kamera im Discord-Call sehen alle, was hinter dir ist, vielleicht auch deine Base.</li>
             <li data-i18n="desc.k4">Java 25 hat unter Windows einen Fehler (JDK-8394484), der Minecraft manchmal ohne Meldung beendet, auch ohne die Mod. Ganz weg ist er mit Microsoft OpenJDK ab 25.0.5.1. Wer bei Temurin bleibt, trägt im Launcher diese Java-Argumente ein: <code>-XX:+UnlockDiagnosticVMOptions -XX:+AlwaysPreTouchStacks</code></li>
           </ul>
@@ -969,6 +972,7 @@
         <!-- ======================= VERSIONS ====================== -->
         <section class="panel glass" id="panel-versionen" data-panel="versionen" hidden>
           <h2 data-i18n="versions.title">Alle Dateien</h2>
+          <p class="hint old-file" data-i18n="versions.oldFile">Hast du schon eine ältere BBHF-Mobile-Datei im Ordner mods? Dann lösch sie zuerst, sonst startet Minecraft oft nicht.</p>
           <div class="filters">
             <label><span data-i18n="versions.filterMc">Minecraft-Version</span><select id="filterMc"></select></label>
             <label><span data-i18n="versions.filterLoader">Loader</span><select id="filterLoader"></select></label>
@@ -1070,7 +1074,7 @@ var I18N = {
   de: {
     meta: {
       title: 'BBHF Mobile: das Handy fürs BBHF-Netzwerk | Launch Gabi',
-      description: 'BBHF Mobile bringt ein Handy in Minecraft: Discord, Chats, Anrufe, Kamera, Spiele und mehr. Gemacht für das BBHF-Netzwerk. Download für Fabric.',
+      description: 'BBHF Mobile bringt ein Handy in Minecraft: Discord, Chats, Anrufe, Kamera, Spiele und mehr. Gemacht für das BBHF-Netzwerk. Download für Fabric, Quilt, NeoForge und Forge.',
       ogTitle: 'BBHF Mobile: das Handy fürs BBHF-Netzwerk',
       ogDescription: 'Discord, Chats, Anrufe, Kamera und Spiele auf einem Handy in Minecraft. Gemacht für das BBHF-Netzwerk.'
     },
@@ -1096,20 +1100,23 @@ var I18N = {
       f6: { t: 'Serverwechsel mit Kameraflug', b: 'In der Server-App wischst du zum nächsten Server. Beim Wechsel hebt die Kamera ab, fliegt über die Landschaft und landet dort, wo du zuletzt standest. Ausschalten geht in den Einstellungen.' },
       f7: { t: 'Appstore', b: 'Lade Apps nach, zum Beispiel das Lager: Es merkt sich, was in deinen Kisten liegt, und sagt dir, in welcher Kiste ein Item ist. Was es im Appstore gibt, bestimmt der Server.' },
       f8: { t: 'GabiOS', b: 'Kontrollzentrum mit Taschenlampe, Nicht stören, Helligkeit und Koordinaten. Querformat, eigene Klingeltöne vom PC und Mitteilungen, die du für jede App einzeln einstellst.' },
-      f9: { t: 'Updates von selbst', b: 'Neue Versionen lädt das Handy im Hintergrund und meldet „Update bereit“. Neu gestartet wird nur das Handy, wenn du darauf tippst. Minecraft läuft weiter.' },
+      f9: { t: 'Updates von selbst', b: 'Neue Versionen lädt das Handy im Hintergrund und meldet „Update bereit“. Neu gestartet wird nur das Handy, wenn du darauf tippst. Minecraft läuft weiter. Selten gilt ein Update erst beim nächsten Start von Minecraft.' },
       installTitle: 'In drei Schritten installiert',
-      s1: { t: 'Fabric installieren', b: 'Installiere Fabric Loader für deine Minecraft-Version, zum Beispiel mit dem <a href="https://fabricmc.net/use/installer/" target="_blank" rel="noopener noreferrer">Installer von fabricmc.net</a>. In Launch Gabi legst du einfach eine neue Instanz mit Fabric an.' },
-      s2: { t: 'Mod und Fabric API in den Ordner mods', b: 'Lade BBHF Mobile und <a href="https://modrinth.com/mod/fabric-api" target="_blank" rel="noopener noreferrer">Fabric API</a> für dieselbe Minecraft-Version herunter und leg beide Dateien in den Ordner <code>mods</code>. Beim offiziellen Launcher unter Windows ist das <code>%appdata%\\.minecraft\\mods</code>. In Launch Gabi öffnest du die Instanz und nimmst unter „Installiert“ den Knopf „Datei hinzufügen“.' },
-      s3: { t: 'Minecraft starten', b: 'Starte Minecraft mit Fabric und komm auf einen BBHF-Server. Mit <kbd>H</kbd> holst du das Handy raus.' },
+      s1: { t: 'Loader installieren', b: 'BBHF Mobile gibt es für <a href="https://fabricmc.net/use/installer/" target="_blank" rel="noopener noreferrer">Fabric</a>, <a href="https://quiltmc.org/en/install/" target="_blank" rel="noopener noreferrer">Quilt</a>, <a href="https://neoforged.net/" target="_blank" rel="noopener noreferrer">NeoForge</a> und <a href="https://files.minecraftforge.net/net/minecraftforge/forge/" target="_blank" rel="noopener noreferrer">Forge</a>. Installiere einen davon für deine Minecraft-Version. In Launch Gabi legst du einfach eine neue Instanz an und wählst den Loader aus.' },
+      s2: { t: 'Mod in den Ordner mods', b: 'Lade BBHF Mobile für deine Minecraft-Version und deinen Loader herunter und leg die Datei in den Ordner <code>mods</code>. Liegt dort schon eine ältere BBHF-Mobile-Datei, lösch sie zuerst. Mit Fabric und Quilt brauchst du auch <a href="https://modrinth.com/mod/fabric-api" target="_blank" rel="noopener noreferrer">Fabric API</a> für dieselbe Minecraft-Version, mit NeoForge und Forge nichts weiter. Beim offiziellen Launcher unter Windows ist der Ordner <code>%appdata%\\.minecraft\\mods</code>. In Launch Gabi öffnest du die Instanz und nimmst unter „Installiert“ den Knopf „Datei hinzufügen“.' },
+      s3: { t: 'Minecraft starten', b: 'Starte Minecraft mit deinem Loader und komm auf einen BBHF-Server. Mit <kbd>H</kbd> holst du das Handy raus.' },
       knowTitle: 'Gut zu wissen',
       k1: 'Die Tasten <kbd>H</kbd> und <kbd>G</kbd> stellst du in Minecraft unter Optionen, Steuerung um.',
-      k2: 'Mit Shadern gehen Selfies und Videos nicht, und bei Videoanrufen sehen die anderen statt der Welt hinter dir nur eine gemalte Figur mit deinem Skin.',
+      k2: 'Ab Version 0.7.3 geht die Handykamera auch mit Shadern (Iris), samt Selfies, Videos und Videoanrufen. Das Kamerabild selbst zeigt keine Shader-Effekte.',
+      k5: 'Ab Version 0.7.4 sehen Spieler neben oder hinter dir live, was du am Handy machst. Discord, Chats, Anrufe, Support, Fotos und Einstellungen sind dabei immer verwischt. Abschalten kannst du das am Handy unter Einstellungen, Privatsphäre.',
+      k6: 'Ab Version 0.7.3 schaut das Handy beim Start und danach jede Stunde auf launchgabi.com nach Updates. Abschalten kannst du das am Handy unter Einstellungen, Allgemein, „Softwareupdate“.',
       k3: 'Übersetzen schickt den Text der Nachricht an DeepL, ein eigener Skin geht an mineskin.org. Mit der Kamera im Discord-Call sehen alle, was hinter dir ist, vielleicht auch deine Base.',
       k4: 'Java 25 hat unter Windows einen Fehler (JDK-8394484), der Minecraft manchmal ohne Meldung beendet, auch ohne die Mod. Ganz weg ist er mit Microsoft OpenJDK ab 25.0.5.1. Wer bei Temurin bleibt, trägt im Launcher diese Java-Argumente ein: <code>-XX:+UnlockDiagnosticVMOptions -XX:+AlwaysPreTouchStacks</code>'
     },
     gallery: { title: 'Galerie' },
     versions: {
       title: 'Alle Dateien',
+      oldFile: 'Hast du schon eine ältere BBHF-Mobile-Datei im Ordner mods? Dann lösch sie zuerst, sonst startet Minecraft oft nicht.',
       filterMc: 'Minecraft-Version',
       filterLoader: 'Loader',
       all: 'Alle',
@@ -1156,6 +1163,9 @@ var I18N = {
       pickLoader: 'Wähle den Loader.',
       download: 'Datei herunterladen',
       fileMeta: 'Version {version} · {size} · {date}',
+      oldFile: 'Ältere BBHF-Mobile-Datei zuerst löschen',
+      oldFileBody: 'Liegt im Ordner mods noch eine, startet Minecraft oft nicht.',
+      oldFileFabric: 'Fabric nennt sie dann „BBHF Mobile (handy)“ und schlägt vor, die neue Datei zu tauschen. Weg muss aber die alte.',
       need: 'Du brauchst auch {name}',
       needBody: 'Lade {name} für Minecraft {mc} von der offiziellen Seite und leg es mit in den Ordner mods.',
       needLink: 'Zu {name}'
@@ -1174,7 +1184,7 @@ var I18N = {
   en: {
     meta: {
       title: 'BBHF Mobile: the phone for the BBHF network | Launch Gabi',
-      description: 'BBHF Mobile puts a phone into Minecraft: Discord, chats, calls, a camera, games and more. Made for the BBHF network. Download for Fabric.',
+      description: 'BBHF Mobile puts a phone into Minecraft: Discord, chats, calls, a camera, games and more. Made for the BBHF network. Download for Fabric, Quilt, NeoForge and Forge.',
       ogTitle: 'BBHF Mobile: the phone for the BBHF network',
       ogDescription: 'Discord, chats, calls, a camera and games on a phone inside Minecraft. Made for the BBHF network.'
     },
@@ -1200,20 +1210,23 @@ var I18N = {
       f6: { t: 'Switching servers with a camera flight', b: 'In the server app you swipe to the next server. On the switch the camera lifts off, flies over the landscape and lands where you last stood. You can turn it off in the settings.' },
       f7: { t: 'App store', b: 'Install more apps, for example the storage app: it remembers what is in your chests and tells you which chest holds an item. The server decides what the app store offers.' },
       f8: { t: 'GabiOS', b: 'A control centre with flashlight, do not disturb, brightness and coordinates. Landscape mode, your own ringtones from your PC and notifications you set up for each app.' },
-      f9: { t: 'Updates on their own', b: 'The phone downloads new versions in the background and says "Update ready". Only the phone restarts, and only when you tap it. Minecraft keeps running.' },
+      f9: { t: 'Updates on their own', b: 'The phone downloads new versions in the background and says "Update ready". Only the phone restarts, and only when you tap it. Minecraft keeps running. Now and then an update waits for the next start of Minecraft.' },
       installTitle: 'Installed in three steps',
-      s1: { t: 'Install Fabric', b: 'Install Fabric Loader for your Minecraft version, for example with the <a href="https://fabricmc.net/use/installer/" target="_blank" rel="noopener noreferrer">installer from fabricmc.net</a>. In Launch Gabi you simply create a new instance with Fabric.' },
-      s2: { t: 'Put the mod and Fabric API into the mods folder', b: 'Download BBHF Mobile and <a href="https://modrinth.com/mod/fabric-api" target="_blank" rel="noopener noreferrer">Fabric API</a> for the same Minecraft version and put both files into the <code>mods</code> folder. With the official launcher on Windows that is <code>%appdata%\\.minecraft\\mods</code>. In Launch Gabi you open the instance and use "Add file" under "Installed".' },
-      s3: { t: 'Start Minecraft', b: 'Start Minecraft with Fabric and join a BBHF server. <kbd>H</kbd> takes the phone out.' },
+      s1: { t: 'Install a loader', b: 'BBHF Mobile is available for <a href="https://fabricmc.net/use/installer/" target="_blank" rel="noopener noreferrer">Fabric</a>, <a href="https://quiltmc.org/en/install/" target="_blank" rel="noopener noreferrer">Quilt</a>, <a href="https://neoforged.net/" target="_blank" rel="noopener noreferrer">NeoForge</a> and <a href="https://files.minecraftforge.net/net/minecraftforge/forge/" target="_blank" rel="noopener noreferrer">Forge</a>. Install one of them for your Minecraft version. In Launch Gabi you simply create a new instance and pick the loader.' },
+      s2: { t: 'Put the mod into the mods folder', b: 'Download BBHF Mobile for your Minecraft version and your loader and put the file into the <code>mods</code> folder. If there is an older BBHF Mobile file in it, delete that one first. With Fabric and Quilt you also need <a href="https://modrinth.com/mod/fabric-api" target="_blank" rel="noopener noreferrer">Fabric API</a> for the same Minecraft version, with NeoForge and Forge nothing else. With the official launcher on Windows the folder is <code>%appdata%\\.minecraft\\mods</code>. In Launch Gabi you open the instance and use "Add file" under "Installed".' },
+      s3: { t: 'Start Minecraft', b: 'Start Minecraft with your loader and join a BBHF server. <kbd>H</kbd> takes the phone out.' },
       knowTitle: 'Good to know',
       k1: 'You can change the keys <kbd>H</kbd> and <kbd>G</kbd> in Minecraft under Options, Controls.',
-      k2: 'With shaders, selfies and videos do not work, and in video calls the others see a painted figure with your skin instead of the world behind you.',
+      k2: 'From version 0.7.3 on the phone camera also works with shaders (Iris), including selfies, videos and video calls. The camera picture itself shows no shader effects.',
+      k5: 'From version 0.7.4 on players next to you or behind you see live what you do on the phone. Discord, chats, calls, support, photos and settings are always blurred. You can turn this off on the phone under Settings, Privacy.',
+      k6: 'From version 0.7.3 on the phone checks launchgabi.com for updates at the start and then every hour. You can turn this off on the phone under Settings, General, "Software update".',
       k3: 'Translating sends the message text to DeepL, and a custom skin goes to mineskin.org. With the camera on in a Discord call, everyone sees what is behind you, maybe your base too.',
       k4: 'Java 25 has a bug on Windows (JDK-8394484) that sometimes closes Minecraft without a message, with or without the mod. It is gone for good with Microsoft OpenJDK 25.0.5.1 or newer. If you stay on Temurin, add these Java arguments in your launcher: <code>-XX:+UnlockDiagnosticVMOptions -XX:+AlwaysPreTouchStacks</code>'
     },
     gallery: { title: 'Gallery' },
     versions: {
       title: 'All files',
+      oldFile: 'Do you already have an older BBHF Mobile file in the mods folder? Delete it first, otherwise Minecraft often does not start.',
       filterMc: 'Minecraft version',
       filterLoader: 'Loader',
       all: 'All',
@@ -1260,6 +1273,9 @@ var I18N = {
       pickLoader: 'Pick the loader.',
       download: 'Download file',
       fileMeta: 'Version {version} · {size} · {date}',
+      oldFile: 'Delete an older BBHF Mobile file first',
+      oldFileBody: 'If there is still one in the mods folder, Minecraft often does not start.',
+      oldFileFabric: 'Fabric then calls it "BBHF Mobile (handy)" and suggests replacing the new file. It is the old one that has to go.',
       need: 'You also need {name}',
       needBody: 'Get {name} for Minecraft {mc} from its official page and put it into the mods folder too.',
       needLink: 'Go to {name}'
@@ -1558,6 +1574,13 @@ function renderDlLoader() {
     if (checked) checked.focus();
   }
 }
+var WARN_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>';
+function notice(title, body) {
+  return el('div', { 'class': 'need' }, [
+    el('span', { html: WARN_ICON }),
+    el('div', null, [el('strong', { text: title }), body])
+  ]);
+}
 function renderDlResult() {
   var box = document.getElementById('dlResult');
   box.textContent = '';
@@ -1576,14 +1599,14 @@ function renderDlResult() {
     checksum(f.sha512)
   ]);
   box.appendChild(card);
+  // Two versions side by side keep Minecraft from starting, and the message
+  // Fabric shows then points at the wrong one of the two.
+  box.appendChild(notice(t('dl.oldFile'), el('p', { text: t('dl.oldFileBody') + (f.loader === 'fabric' ? ' ' + t('dl.oldFileFabric') : '') })));
   (f.braucht || []).forEach(function (key) {
     var d = dep(key);
     var body = el('p', { text: t('dl.needBody', { name: d.name, mc: f.minecraft }) + ' ' });
     if (d.link) body.appendChild(el('a', { href: d.link, target: '_blank', rel: 'noopener noreferrer', text: t('dl.needLink', { name: d.name }) }));
-    box.appendChild(el('div', { 'class': 'need' }, [
-      el('span', { html: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>' }),
-      el('div', null, [el('strong', { text: t('dl.need', { name: d.name }) }), body])
-    ]));
+    box.appendChild(notice(t('dl.need', { name: d.name }), body));
   });
 }
 function renderDialog() {
